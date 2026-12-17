@@ -4,7 +4,12 @@ const resumeURL=name=>name;
 let en=true,key='',lastPos=0;
 const localeKey='portfolio.language';
 function prefersEnglish(){
- try{return localStorage.getItem(localeKey)!=='ko'}catch{return true}
+ try{
+  const saved=localStorage.getItem(localeKey);
+  if(saved==='ko'||saved==='en')return saved==='en';
+ }catch{}
+ const primary=navigator.language||navigator.languages?.[0]||'en';
+ return !/^ko(?:-|$)/i.test(primary);
 }
 const t=(a,b)=>en?b:a;
 const links={berry:'https://drive.google.com/file/d/1nfH7i1GkwT4k8gGycToa3y2dxGwe5t7g/view',vr:'https://drive.google.com/file/d/1w03XarXdLc2ajk1YxxNMvPpeTsGBlLg7/view',arm:'https://drive.google.com/file/d/1YVQT8XGLiBEgPcBIHSVEBLo6BSHlgPxO/view',order:'https://youtu.be/OGHL0he_k2c',pick:'https://youtu.be/0-umZDyTllo'};
@@ -402,7 +407,7 @@ function render(){
  if(dialog.open)dialog.close();
  const route=location.hash.slice(2).split('/');
  const wasEnglish=en;
- // Keep pre-existing #/project links in Korean. Only the bare URL uses the saved preference.
+ // Keep legacy #/project links in Korean. The bare URL uses the saved or browser language.
  const explicit=route[0]==='en'||route[0]==='ko';
  en=explicit?route.shift()==='en':location.hash.startsWith('#/')?false:prefersEnglish();
  key=route[0]||'';
