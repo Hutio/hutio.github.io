@@ -24,7 +24,18 @@ img,video{display:block;max-width:100%}
 .contact a,.quick{font-size:14px;font-weight:500;color:#383838}
 .contact a:hover,.quick:hover{color:var(--accent);text-decoration:underline;text-underline-offset:5px}
 .locale{display:flex;gap:8px;align-items:center;color:var(--slate);font-size:13px;letter-spacing:0;font-weight:500}
-.locale a{padding:3px}
+.locale a{padding:5px 3px}
+main>.locale{justify-content:flex-end;margin:-26px 0 15px}
+html:lang(en) .profile .role{flex-wrap:wrap;row-gap:3px}
+html:lang(en) .profile .role span{font-size:13px}
+@media(max-width:800px){
+ html:lang(en) .profile .role{flex-direction:column;align-items:flex-start}
+ html:lang(en) .profile .role span:before{display:none}
+}
+@media(max-width:680px){
+ main>.locale{margin:-18px 0 12px}
+ html:lang(en) .profile .bio{margin-top:20px}
+}
 .locale .chosen{color:var(--ink);font-weight:700;cursor:default}
 .locale i{height:11px;width:1px;background:#d1d1d1}
 .group{margin-top:69px}

@@ -1,17 +1,27 @@
 const root=document.querySelector('#page'),dialog=document.querySelector('#player');
 const src=f=>'media/'+f;
 const resumeURL=name=>name;
-let en=false,key='',lastPos=0;
+let en=true,key='',lastPos=0;
+const localeKey='portfolio.language';
+function prefersEnglish(){
+ try{return localStorage.getItem(localeKey)!=='ko'}catch{return true}
+}
 const t=(a,b)=>en?b:a;
 const links={berry:'https://drive.google.com/file/d/1nfH7i1GkwT4k8gGycToa3y2dxGwe5t7g/view',vr:'https://drive.google.com/file/d/1w03XarXdLc2ajk1YxxNMvPpeTsGBlLg7/view',arm:'https://drive.google.com/file/d/1YVQT8XGLiBEgPcBIHSVEBLo6BSHlgPxO/view',order:'https://youtu.be/OGHL0he_k2c',pick:'https://youtu.be/0-umZDyTllo'};
-function path(id,lang=en){return '#/'+(lang?'en/':'')+id}
+function path(id,lang=en){return '#/'+(lang?'en/':'ko/')+id}
 function icon(name,size=17){
 const paths={mail:'<rect x="2.4" y="4.5" width="19.2" height="15" rx="2"/><path d="m3 6 9 7 9-7"/>',file:'<path d="M14 2H5v20h14V7l-5-5Zm0 0v6h5m-10 5h6m-6 4h6"/>',in:'<rect x="2.3" y="2.3" width="19.4" height="19.4" rx="2"/><path d="M7 10v7m0-10h.02M11 17v-7m0 3a3 3 0 1 1 6 0v4" stroke-width="2.1"/>',out:'<path d="M5 19 19 5M6 5h13v13"/>',left:'<path d="M20 12H4m7-7-7 7 7 7"/>',right:'<path d="M4 12h16m-7-7 7 7-7 7"/>',close:'<path d="M5 5 19 19M5 19 19 5"/>',play:'<path d="M7 4.7v14.6L19 12Z" fill="currentColor" stroke-width="1.25"/>'};
 return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[name]+'</svg>'}
-const lang=()=>'<nav class="locale" aria-label="Language"><a class="'+(!en?'chosen':'')+'" lang="ko" hreflang="ko" href="'+path(key,false)+'">KO</a><i></i><a class="'+(en?'chosen':'')+'" lang="en" hreflang="en" href="'+path(key,true)+'">EN</a></nav>';
-const resume=()=>resumeURL(t('Jongho-Lee-CV.pdf','Jongho-Lee-CV-EN.pdf'));
+function lang(){
+ const link=(code,label)=>{
+  const selected=code===document.documentElement.lang;
+  return '<a lang="'+code+'" hreflang="'+code+'" href="'+path(key,code==='en')+'"'+(selected?' class="chosen" aria-current="true"':'')+'>'+label+'</a>';
+ };
+ return '<nav class="locale" aria-label="'+t('언어','Language')+'">'+link('en','English')+'<i></i>'+link('ko','한국어')+'</nav>';
+}
+const resume=()=>resumeURL(t('Jongho-Lee-CV.pdf','Jongho-Lee-CV-EN.pdf?v=cb4169b'));
 const linkedIn=()=>'https://www.linkedin.com/in/jongholee54/?locale='+t('ko-KR','en-US');
-const contact=()=>'<div class="contact"><a href="mailto:liberaljh@gmail.com">'+icon('mail')+'Email</a><a href="'+linkedIn()+'" target="_blank" rel="noopener noreferrer">'+icon('in')+'LinkedIn</a><a class="cv" href="'+resume()+'" type="application/pdf" hreflang="'+t('ko','en')+'" target="_blank" rel="noopener">'+icon('file')+t('이력서','CV')+'</a></div>';
+const contact=()=>'<div class="contact"><a href="mailto:liberaljh@gmail.com">'+icon('mail')+'Email</a><a href="'+linkedIn()+'" target="_blank" rel="noopener noreferrer">'+icon('in')+'LinkedIn</a><a class="cv" href="'+resume()+'" type="application/pdf" hreflang="'+t('ko','en')+'" target="_blank" rel="noopener">'+icon('file')+t('이력서','Résumé')+'</a></div>';
 const foot=()=>'<footer><span>© 2026 Jongho Lee</span><button class="quick" data-up>'+t('맨 위로 ↑','Back to top ↑')+'</button></footer>';
 function projects(){return [
 {id:'vla',title:t('로봇 조작을 위한 VLA 설계와 학습','Designing and training a VLA for manipulation'),meta:'2026  /  Vision-Language-Action',summary:t('작업자가 지정한 팔로 바구니를 들고, 도중에 집을 과일을 바꾸면 새 목표로 이동하는 로봇 정책 개발','A VLA that lets an operator choose which arm lifts a basket or redirect the gripper to a different fruit mid-task.'),poster:'gripper.jpg',movie:'switch'},
@@ -62,14 +72,14 @@ function item(p){
 }
 function experience(){
  const rows=[
- ['2024.05 – '+t('현재','Present'),t('대동에이아이랩','Daedong AI Lab'),t('책임연구원','Principal Researcher'),t("양팔 로봇의 VLA 정책 학습과 휴머노이드 전신 제어 개발","VLA training for bimanual manipulation and whole-body control for humanoids")],
- ['2022.10 – 2024.05',t('플라잎','PLAIF'),t('로보틱스 엔지니어','Robotics Engineer'),t("물류 피킹을 위한 파지 자세 탐색과 커피 서빙 로봇의 경로 계획","Grasp planning for bin picking and collision avoidance for a coffee-serving robot")],
- ['2021.02 – 2022.10',t('로봇앤드디자인','Robot and Design'),t('제어 엔지니어','Controls Engineer'),t("웨이퍼 이송 로봇의 서보 튜닝과 티칭 펜던트 펌웨어 개발","Servo tuning and teach pendant firmware for wafer transfer robots")]];
+ ['2024.05 – '+t('현재','Present'),t('대동에이아이랩','Daedong AI Lab'),t('책임연구원','Principal Researcher'),t("양팔 로봇의 VLA 정책 학습과 휴머노이드 전신 제어 개발","VLA training and inference across PiPER, UR5e and RB-Y1, with a Qwen backbone and a flow-matching action expert")],
+ ['2022.10 – 2024.05',t('플라잎','PLAiF'),t('로보틱스 엔지니어','Robotics Engineer'),t("물류 피킹을 위한 파지 자세 탐색과 커피 서빙 로봇의 경로 계획","C++ grasp selection for bin picking and collision-free cup placement with MoveIt")],
+ ['2021.02 – 2022.10',t('로봇앤드디자인','Robot and Design'),t('제어 엔지니어','Controls Engineer'),t("웨이퍼 이송 로봇의 서보 튜닝과 티칭 펜던트 펌웨어 개발","Servo tuning for wafer transfer robots and STM32 firmware for a replacement teach pendant")]];
  return '<section class="career"><h2>'+t('경력','Experience')+'</h2><ul>'+rows.map(([d,company,job,field])=>'<li><span class="tenure">'+d+'</span><div class="position"><b>'+company+'</b><span>'+job+'</span></div><p>'+field+'</p></li>').join('')+'</ul></section>';
 }
 function home(){
 const list=projects();
-return '<header class="profile"><div><h1 class="name">'+t('이종호 <span lang="en">Jongho Lee</span>','Jongho Lee <span lang="ko">이종호</span>')+'</h1><div class="role">Robot Learning Engineer</div><p class="bio">'+t("산업용 로봇 제어와 모션 플래닝을 개발할 때는 한 문제를 해결하려고 추가한 규칙이 다른 동작을 방해하곤 했습니다. 그때부터 현장의 시행착오를 학습 데이터로 삼아 로봇의 판단과 행동을 개선하는 방법을 연구해 왔습니다. 지금은 로봇이 스스로 해결해야 할 문제를 정의하고, 필요한 데이터를 수집하는 방법부터 VLA 모델의 구조와 학습 방식까지 설계해 실제 로봇에서 검증합니다.","When I worked on industrial robot control and motion planning, a rule that solved one problem could disrupt a motion that already worked. That experience drew me to robot learning. My research focuses on how robots can learn from successes and failures in the field. I define which decisions a robot needs to make on its own, design the data collection process, VLA architecture and training method around those decisions, and test the trained policy on real robots.")+'</p>'+contact()+'</div><img class="portrait" src="'+src('portrait.webp')+'" alt="Jongho Lee"></header>'+experience()+'<section class="group"><header><h2>'+t('프로젝트','Projects')+'</h2>'+lang()+'</header>'+list.map(item).join('')+'</section>'+foot()}
+return lang()+'<header class="profile"><div><h1 class="name">'+t('이종호 <span lang="en">Jongho Lee</span>','Jongho Lee <span lang="ko">이종호</span>')+'</h1><div class="role">Robot Learning Engineer'+t('','<span>Based in South Korea, open to relocation</span>')+'</div><p class="bio">'+t("산업용 로봇 제어와 모션 플래닝을 개발할 때는 한 문제를 해결하려고 추가한 규칙이 다른 동작을 방해하곤 했습니다. 그때부터 현장의 시행착오를 학습 데이터로 삼아 로봇의 판단과 행동을 개선하는 방법을 연구해 왔습니다. 지금은 로봇이 스스로 해결해야 할 문제를 정의하고, 필요한 데이터를 수집하는 방법부터 VLA 모델의 구조와 학습 방식까지 설계해 실제 로봇에서 검증합니다.","I design and train vision-language-action (VLA) models for bimanual manipulation. My work ranges from autonomous strawberry harvesting to whole-body control for humanoid robots.")+'</p>'+contact()+'</div><img class="portrait" src="'+src('portrait.webp')+'" alt="Jongho Lee"></header>'+experience()+'<section class="group"><header><h2>'+t('프로젝트','Projects')+'</h2></header>'+list.map(item).join('')+'</section>'+foot()}
 function link(id,name){return '<a class="open" target="_blank" rel="noopener noreferrer" href="'+links[id]+'">'+name+icon('out',15)+'</a>'}
 function fig(file,cap){return '<figure><img src="'+src(file)+'" '+(file==='04_19.png'?'style="aspect-ratio:1469/278" ':'')+'alt="'+cap+'"><figcaption>'+cap+'</figcaption></figure>'}
 function film(id,poster){const [title,cap]=clips()[id];return '<figure><video data-name="'+id+'" playsinline muted controls preload="none" aria-label="'+title+'" poster="'+src(poster)+'" src="'+src(id+'.mp4')+'"></video><figcaption>'+cap+'</figcaption></figure>'}
@@ -392,7 +402,10 @@ function render(){
  if(dialog.open)dialog.close();
  const route=location.hash.slice(2).split('/');
  const wasEnglish=en;
- en=route[0]==='en';key=route[en?1:0]||'';
+ // Keep pre-existing #/project links in Korean. Only the bare URL uses the saved preference.
+ const explicit=route[0]==='en'||route[0]==='ko';
+ en=explicit?route.shift()==='en':location.hash.startsWith('#/')?false:prefersEnglish();
+ key=route[0]||'';
  document.documentElement.lang=en?'en':'ko';
  const list=projects();const p=list.find(k=>k.id===key);
  if(!p){if(key && history.replaceState)history.replaceState(null,'',path(''));key=''}
@@ -429,6 +442,10 @@ dialog.addEventListener('close',()=>{player.pause();delete player.dataset.clip;p
 dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
 document.addEventListener('play',e=>{if(e.target.tagName==='VIDEO')document.querySelectorAll('video').forEach(v=>{if(v!==e.target)v.pause()})},true);
 root.addEventListener('click',e=>{
+ const choice=e.target.closest('.locale a');
+ if(choice && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey){
+  try{localStorage.setItem(localeKey,choice.lang)}catch{}
+ }
  const demo=e.target.closest('a[data-demo]');
  if(demo && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && /^https?:$/.test(location.protocol)){
   e.preventDefault();
