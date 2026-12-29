@@ -434,80 +434,145 @@ function gallery14(items,label){
 // Side-by-side schematics share one observation loop. Only the target input changes.
 // Top view of the same workspace in both conditions. All geometry is schematic.
 // Two-link inverse kinematics keeps the base fixed and both link lengths constant.
-function steerBench(which) {
- const id='pick-'+which+'-';
- const lng=t('왼팔','Left arm'),rng=t('오른팔','Right arm');
- function disc(x,y,r,color,edge='none',w=1){
-  return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+color+'" stroke="'+edge+'" stroke-width="'+w+'"/>';
+// Positions in the camera diagram. Both policies start with the same image and pose.
+const steerBerries=[[61,81,-13],[116,57,10],[168,92,-8],[224,57,-15],[291,81,12]];
+const steerCup=[112,76];
+const steerNear=2, steerFar=4;
+function steerBench(view){
+ const prefix='pick-'+view+'-';
+ const paint=name=>'url(#'+prefix+name+')';
+ const panel=view!=='camera', guided=view==='guided';
+ const accent=guided?'#007c5a':panel?'#465f6b':'#70817f';
+ const circle=(x,y,r,fill,edge='none',w=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${edge}" stroke-width="${w}"/>`;
+ const rect=(x,y,w,h,r,fill,edge='none')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${edge}"/>`;
+ const defs=`<defs>
+  <pattern id="${prefix}dots" width="16" height="16" patternUnits="userSpaceOnUse">${circle(4,4,.8,'#c9d6d3')}</pattern>
+  <linearGradient id="${prefix}body" x1="0" x2="0" y1="0" y2="1">
+   <stop stop-color="#fff"/><stop offset=".34" stop-color="#f2f6f6"/><stop offset=".76" stop-color="#d1dddf"/><stop offset="1" stop-color="#9bafb4"/>
+  </linearGradient>
+  <linearGradient id="${prefix}cup">
+   <stop stop-color="#276394"/><stop offset=".22" stop-color="#6eb2e0"/><stop offset=".57" stop-color="#438fc9"/><stop offset=".94" stop-color="#235e99"/><stop offset="1" stop-color="#1e5584"/>
+  </linearGradient>
+  <radialGradient id="${prefix}red" cx=".32" cy=".27" r=".78">
+   <stop stop-color="#ff8561"/><stop offset=".44" stop-color="#f54636"/><stop offset=".83" stop-color="#db2930"/><stop offset="1" stop-color="#af1b28"/>
+  </radialGradient>
+  <radialGradient id="${prefix}shade"><stop stop-color="#183731" stop-opacity=".38"/><stop offset="1" stop-color="#152e2a" stop-opacity="0"/></radialGradient>
+  <g id="${prefix}berry">
+   <path d="M0 -12 C-9 -16 -17 -9 -15.2 -.5 C-13 8 -5.5 17 0 17 S13 8 15.2 -.5 C17 -9 9 -16 0 -12Z" fill="${paint('red')}" stroke="#b22625" stroke-width="1.1"/>
+   <path d="M-11 -2Q-11 -7 -7 -8" fill="none" stroke="#ffb298" stroke-width="2" stroke-linecap="round"/>
+   ${[[-7,-4],[0,-3],[7,-4],[-10,1],[-4,2],[4,2],[10,1],[-6,7],[0,8],[6,7],[0,13]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx=".92" ry="1.52" fill="#ffdf94" transform="rotate(${x*2.5} ${x} ${y})"/>`).join('')}
+   <path d="M0 -11 Q-2 -17 2 -20" fill="none" stroke="#316235" stroke-width="2.7" stroke-linecap="round"/>
+   <path d="M0 -13 Q-6 -19 -12 -16L-7 -12L-16 -9Q-7 -6 -3 -10L-4 -5L1 -9Q5 -5 8 -6L6 -11L14 -10Q12 -15 5 -14L9 -18Q3 -18 0 -13Z" fill="#428346" stroke="#24603c" stroke-linejoin="round"/>
+   <path d="M-9 -15L-1 -11L6 -16M1 -12L7 -9" stroke="#9ac965" stroke-linecap="round" stroke-width="1.5" fill="none"/>
+  </g>
+  <g id="${prefix}mug">
+   <path d="M16 -16C39 -22 38 -3 17 -3" fill="none" stroke="#244e73" stroke-width="8"/>
+   <path d="M16 -16C39 -22 38 -3 17 -3" fill="none" stroke="#579fd1" stroke-width="5.5"/>
+   <path d="M-21 -14L-18 11C-17 22 17 22 18 11L21 -14Z" fill="${paint('cup')}" stroke="#1c4e75" stroke-width="1.4"/>
+   <path d="M-15 -8L-13 9" fill="none" stroke="#b3ddfa" stroke-width="2.8" stroke-linecap="round" opacity=".68"/>
+   <ellipse cy="-14" rx="21" ry="9.8" fill="#e2f2fa" stroke="#245c85" stroke-width="1.4"/>
+   <ellipse cy="-14" rx="17.5" ry="6.7" fill="#8cb1c9"/>
+   <ellipse cy="-12.3" rx="16.1" ry="5.1" fill="#643c28"/>
+   <path d="M-11 -12Q-6 -16 4 -15" stroke="#c49464" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  </g>
+ </defs>`;
+ const plate=rect(0,0,360,246,5,'#f0f4f3')+rect(0,0,360,246,5,paint('dots'))+
+   '<path d="M12 24V12H24M336 12H348V24M12 222V234H24M336 234H348V222" stroke="#adbeb9" stroke-width="1.5" fill="none"/>';
+ const pin=r=>circle(0,0,r,'#34464d','#1e3238',1.2)+circle(0,0,r*.78,'#8a9da1')+
+   circle(0,0,r*.63,paint('body'),'#566b71')+circle(0,0,r*.26,'#53666c');
+ const link=(w)=>`<g data-link>
+  ${rect(0,-w/2+4,100,w,w/2,'#1b323223')}${rect(0,-w/2,100,w,w/2,paint('body'),'#52666c')}
+  ${rect(16,-w/2+2,68,1.8,.8,'#ffffff')}${rect(23,-1,54,2,1,'#9baeb1')}
+  ${[15,80].map(x=>rect(x,1-w/2,5,w-2,1,'#647982')).join('')}</g>`;
+ function arm(side){
+  return `<g data-side="${side}">
+    <g data-foot>${rect(-23,-16,46,33,6,'#ccdadb','#879b9f')}
+     ${[-18,18].map(x=>[-11,12].map(y=>circle(x,y,1.9,'#586b71')).join('')).join('')}</g>
+    <g data-upper>${link(22)}</g>
+    <g data-lower>${link(18)}${pin(13)}</g>
+    <g data-motor>${pin(16)}<circle data-led r="5.2" fill="currentColor"/></g>
+    <g data-tool>
+     ${pin(10)}${rect(-13,-19,26,16,3,'#4a616b','#243942')}
+     ${rect(-30,-23,60,10,3,'#293d44','#172832')}${rect(-26,-20,52,3,1,'#65787e')}
+     <rect x="-8" y="-19" width="16" height="3" rx="1.5" fill="currentColor"/>
+     ${[-1,1].map(sign=>`<g data-jaw="${sign}">
+       ${rect(-3.4,-48,6.8,32,1.9,'#354952','#1a2e35')}
+       ${rect(-2,-46,4,15,1,'#657a83')}
+       ${rect(sign<0?2:-5,-48,3,15,.9,'#17272e')}</g>`).join('')}
+    </g>
+   </g>`;
  }
- function bar(x,y,w,h,r,color,border='none'){
-  return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+color+'" stroke="'+border+'"/>';
- }
- function fruit(x,y,r,berry=false,turn=0){
-  const leaf='<path fill="#46814c" d="M-6 -6Q-7 -12 -1 -8L2 -13L3 -8L8 -9L5 -4L2 -6L0 -3L-2 -6Z"/>';
-  const item=berry?'<path d="M-10 -3C-10 -11 10 -11 10 -3Q10 5 0 11Q-10 5 -10 -3" fill="#d55239" stroke="#ad3c2b"/>'+leaf+
-    [[-5,-2],[0,1],[5,-2],[-3,3],[2,5]].map(([a,b])=>disc(a,b,.72,'#ffdb93')).join(''):
-    disc(0,0,10,'url(#'+id+'citrus)','#d77c25',.7)+disc(-2,-3,1.25,'#a96918')+
-    '<path d="M-1 -3Q1 -10 7 -8Q4 -2 -1 -3" fill="#527643"/>';
-  return '<g transform="translate('+x+' '+y+') rotate('+turn+') scale('+r/10+')">'+disc(1,2.5,10,'#94602e46')+item+'</g>';
- }
- const reference='<defs><pattern id="'+id+'grid" width="16" height="16" patternUnits="userSpaceOnUse">'+disc(8,8,.76,'#ced9d6')+
-  '</pattern><radialGradient id="'+id+'citrus" cx="34%" cy="28%" r="78%"><stop stop-color="#ffc552"/><stop offset="1" stop-color="#e77d16"/></radialGradient>'+
-  '<linearGradient id="'+id+'arm" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f9fbfa"/><stop offset=".6" stop-color="#dfe8e6"/><stop offset="1" stop-color="#b7c9c6"/></linearGradient></defs>';
- const basket='<g data-basket>'+
-   '<ellipse cx="170" cy="74" rx="42" ry="37" fill="#f0d4a4" stroke="#987047" stroke-width="2"/>'+
-   '<ellipse cx="170" cy="74" rx="39.2" ry="34.4" fill="none" stroke="#b6844c" stroke-width="4" stroke-dasharray="2.6 2"/>'+
-   '<ellipse cx="170" cy="74" rx="36.4" ry="31.5" fill="#e0b77c" stroke="#9f7347"/>'+
-   '<ellipse cx="170" cy="75" rx="32" ry="28" fill="none" stroke="#c2985e"/>'+
-   bar(114,69,16,10,3,'#dbb178','#976c3c')+bar(210,69,16,10,3,'#dbb178','#976c3c')+
-   fruit(157,62,10,false,15)+fruit(180,60,10,true,22)+fruit(191,77,10,false,-30)+fruit(151,83,9,true,-17)+fruit(173,88,11,false,30)+'</g>';
- const pin=(x,y,r)=>disc(x,y,r,'#304747','#203937',1)+disc(x,y,r*.69,'#97aeaa')+disc(x,y,r*.45,'#ecf2f0');
- const link=(len,width)=>bar(0,-width/2,len,width,width*.22,'url(#'+id+'arm)','#516762')+
-  bar(10,-width/2+2,len-20,1.6,.8,'#fff')+bar(16,-1,len-32,2,1,'#a1b6b2');
- const mkArm=(side)=>{
-  const l=side==='L';
-  return '<g data-side="'+side+'" '+(l?'':'transform="translate(340 0) scale(-1 1)"')+'>'+
-   bar(20,125,40,36,7,'#e5ecea','#9baea9')+[[25,130],[55,130],[25,156],[55,156]].map(([x,y])=>disc(x,y,1.7,'#829692')).join('')+
-   '<path data-route d="M93 103Q105 87 121 74" fill="none" stroke="#627671" stroke-dasharray="3 4" stroke-linecap="round" stroke-width="1.6"/>'+
-   '<g data-upper>'+link(58,18)+'</g><g data-lower>'+link(54,15)+pin(0,0,10)+'</g>'+
-   pin(40,144,13)+'<circle data-led cx="40" cy="144" r="4.6" fill="#c1d1cd"/>'+
-   '<g data-tool>'+pin(0,0,9)+bar(4,-8.5,11,17,2,'#384d4d','#1c3834')+bar(11,-15,8,30,2,'#47615f','#1f3634')+
-   [1,-1].map(sign=>'<g data-jaw="'+sign+'">'+bar(17,-2.5,19,5,1.4,'#263c3c')+bar(25,-2.6,9,5.2,.9,'#536f6d')+'</g>').join('')+
-   '</g></g>';
- };
- const art=reference+bar(0,0,340,170,5,'#f4f7f6')+bar(0,0,340,170,5,'url(#'+id+'grid)')+
-  '<ellipse cx="170" cy="78" rx="44" ry="37" fill="#1628241a"/>'+basket+mkArm('L')+mkArm('R')+
-  '<g font-size="13.5" font-weight="550" fill="#495f5b" text-anchor="middle"><text x="40" y="24">'+lng+'</text><text x="300" y="24">'+rng+'</text></g>';
- return '<svg class="bench" viewBox="0 0 340 170" width="340" height="170" aria-hidden="true">'+art+'</svg>';
+ const items=[...steerBerries,steerCup].map(([x,y,angle],i)=>{
+  const mug=i===steerBerries.length;
+  return `<g data-item transform="translate(${x} ${y})">
+   <ellipse data-shadow cy="${mug?16:11}" rx="${mug?31:22}" ry="12" fill="${paint('shade')}"/>
+   <g data-object><use href="#${prefix}${mug?'mug':'berry'}" transform="rotate(${angle||0})"/></g>
+  </g>`;
+ }).join('');
+ const mark=guided?`<g data-marker fill="none" stroke="#007c5a" stroke-width="2.8" stroke-linecap="round">
+   <path d="M-29 -15V-20Q-29 -26 -23 -26H-17M17 -26H23Q29 -26 29 -20V-15M29 9V14Q29 18 25 18H21M-21 18H-25Q-29 18 -29 14V9"/>
+  </g>`:'';
+ const handles=guided?steerBerries.map(([x,y],i)=>
+   `<button type="button" data-berry="${i}" style="left:${100*x/360}%;top:${100*y/246}%" aria-label="${berryName(i)}"></button>`).join(''):'';
+ const labels=panel?`<g data-names font-size="14" font-weight="650" text-anchor="middle">
+   <text x="53" y="230">${t('왼팔','Left')}</text><text x="307" y="230">${t('오른팔','Right')}</text></g>`:'';
+ return `<div class="steer-stage">
+  <svg class="bench" viewBox="0 0 360 246" width="360" height="246" aria-hidden="true">
+   ${defs}${plate}
+   <path data-path stroke="${accent}" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round" fill="none"/>
+   ${items}${mark}${arm('L')}${arm('R')}${labels}
+  </svg>${handles}</div>`;
+}
+function berryName(i){
+ return t(['맨 왼쪽 딸기','왼쪽 위 딸기','가운데 딸기','오른쪽 위 딸기','맨 오른쪽 딸기'],
+          ['Leftmost berry','Upper left berry','Middle berry','Upper right berry','Rightmost berry'])[i];
 }
 function steeringFigure(){
- const commands=[t('오른팔로 잡기','Use right arm'),t('원위치 복귀','Return home'),t('지시 해제','Clear input')];
- const choose=commands.map((v,i)=>'<button type="button" data-command="'+i+'" aria-pressed="'+(i===0)+'">'+v+'</button>').join('');
- const cell=(field,ko,enText)=>'<div data-field="'+field+'"><dt>'+t(ko,enText)+'</dt><dd></dd></div>';
- const column=(i,ko,english)=>'<div class="steer-panel'+(i?' steer-guided':'')+'"><div class="steer-model"><strong>VLA</strong><span>'+t(ko,english)+'</span></div>'+
-    '<div class="steer-axis" aria-hidden="true"></div>'+steerBench(i)+'<div class="steer-result" aria-live="polite"><span></span><strong></strong></div></div>';
- return '<figure class="steering">'+
-  '<div class="steer-pair">'+
-    '<div class="steer-base"><div class="steer-tag"><h2>'+t('기본 Model Input','Base model inputs')+'</h2><span>'+t('PiPER 입력 예시','PiPER example')+'</span></div>'+
-    '<div class="steer-sample"><div class="steer-frame"><img src="'+src('arm-miss.jpg')+'" alt="'+t('PiPER의 헤드 카메라에 보이는 바구니와 양팔','PiPER head camera showing both arms and the fruit basket')+'"><span>'+t('헤드 카메라','Head camera')+'</span></div>'+
-    '<div class="steer-values"><div><b>'+t('로봇 상태','Robot state')+'</b><span>q = [0.12, −0.35, …] rad</span></div>'+
-    '<div><b>Task</b><span>'+t('과일 바구니 비우기','Empty the fruit basket')+'</span></div></div></div></div>'+
-    '<div class="steer-plus"><div class="steer-tag"><h2>'+t('Model Input 추가','Additional model inputs')+'</h2><span>'+t('상위 VLM 또는 작업자','VLM or operator')+'</span></div>'+
-     '<dl class="steer-values">'+cell('step','작업 단계','Subtask')+cell('role','팔별 역할','Arm roles')+cell('target','목표 위치','Target')+'</dl></div>'+
-  '</div>'+
-  '<svg class="steer-bus" viewBox="0 0 720 32" preserveAspectRatio="none" aria-hidden="true">'+
-    '<path d="M173 0V28M173 12H465V28" stroke="#83938f" stroke-width="1.45" fill="none"/>'+
-    '<path d="M169 24L173 32L177 24ZM461 24L465 32L469 24Z" fill="#718581"/>'+
-    '<circle cx="173" cy="12" r="3.1" fill="#718581"/>'+
-    '<g data-bridge><path d="M597 0V28" stroke="currentColor" stroke-width="2"/><path d="M592 23L597 32L602 23Z" fill="currentColor"/><circle data-bead cx="597" cy="3" r="4.4" fill="currentColor"/></g></svg>'+
-  '<div class="steer-compare">'+column(0,'기본 입력만','Base only')+column(1,'외부 지시 반영','With steering')+'</div>'+
-  '<div class="steer-actions" role="group" aria-label="'+t('작업 도중 외부에서 보낼 지시 선택','Choose a command to send mid-task')+'">'+
-   '<strong>'+t('외부 지시','Steer the VLA')+'</strong><div>'+choose+'</div></div>'+
-  '<div class="steer-player"><button type="button" data-playback></button><input aria-label="'+t('동작 예시 재생 위치','Example timeline')+'" type="range" min="0" max="1000" step="1" value="0"><button type="button" data-restart aria-label="'+t('처음부터 다시 보기','Replay from the start')+'" title="'+t('처음부터 다시 보기','Replay from the start')+'"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8a7 7 0 1 1 1 7M3 3v5h5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>'+
-  '<figcaption>'+t('PiPER 동작 개념도. 상위 시각언어모델(VLM)이나 작업자가 다음 단계나 팔의 역할을 지정하면 VLA가 관절 궤적을 예측한다.','PiPER schematic. An operator or a supervisory vision-language model (VLM) can set the next subtask or assign arm roles. The VLA predicts the joint trajectories.')+'</figcaption></figure>';
+ const column=(guided,label)=>`<div class="steer-panel${guided?' steer-guided':''}">
+   <div class="steer-model"><strong>VLA</strong><span>${label}</span></div>
+   ${steerBench(guided?'guided':'base')}
+   <div class="steer-result"><strong></strong><span></span></div>
+  </div>`;
+ const field=(key,name)=>`<div data-field="${key}"><dt>${name}</dt><dd></dd></div>`;
+ return `<figure class="steering">
+  <div class="steer-scenes" role="group" aria-label="${t('외부 지시 예시','Steering examples')}">
+    <button type="button" data-scene="berry"><span>01</span>${t('집을 딸기 지정','Choose a strawberry')}</button>
+    <button type="button" data-scene="cup"><span>02</span>${t('컵을 집을 팔 지정','Choose an arm for the cup')}</button>
+  </div>
+  <div class="steer-pair">
+   <div class="steer-base">
+    <div class="steer-tag"><h2>${t('기본 입력','Base inputs')}</h2><span>${t('두 조건에 공통','Shared by both')}</span></div>
+    <div class="steer-sample">
+     <div class="steer-frame">${steerBench('camera')}<span>${t('카메라 영상','Camera view')}</span></div>
+     <div class="steer-values">
+      <div><b>${t('로봇 상태','Robot state')}</b><span data-state></span></div>
+      <div><b>${t('작업 지시','Task')}</b><span data-task></span></div>
+     </div>
+    </div>
+   </div>
+   <div class="steer-plus">
+    <div class="steer-tag"><h2>${t('외부 지시','External input')}</h2><span>${t('상위 VLM 또는 작업자','Supervisory VLM or operator')}</span></div>
+    <dl class="steer-values">${field('step',t('작업 단계','Subtask'))}${field('role',t('사용할 팔','Arm'))}${field('target',t('목표 위치','Target'))}</dl>
+   </div>
+  </div>
+  <svg class="steer-bus" viewBox="0 0 720 32" preserveAspectRatio="none" aria-hidden="true">
+   <path d="M173 0V28M173 12H465V28" stroke="#83938f" stroke-width="1.45" fill="none"/>
+   <path d="M169 24L173 32L177 24ZM461 24L465 32L469 24Z" fill="#718581"/>
+   <circle cx="173" cy="12" r="3.1" fill="#718581"/>
+   <path d="M597 0V28" stroke="#00795c" stroke-width="2"/><path d="M592 23L597 32L602 23Z" fill="#00795c"/>
+  </svg>
+  <div class="steer-compare">
+   ${column(false,t('기본 입력만','Base only'))}
+   ${column(true,t('기본 입력 + 외부 지시','Base + external input'))}
+  </div>
+  <div class="steer-player">
+   <button type="button" data-playback></button>
+   <input aria-label="${t('동작 예시 재생 위치','Example timeline')}" type="range" min="0" max="1000" step="1" value="0">
+   <button type="button" data-restart aria-label="${t('처음부터 다시 보기','Replay from the start')}" title="${t('처음부터 다시 보기','Replay from the start')}"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8a7 7 0 1 1 1 7M3 3v5h5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <figcaption aria-live="polite"><b>${t('동작 예시','Illustration')}</b><span data-example></span></figcaption>
+ </figure>`;
 }
-
-
 
 function story(id){switch(id){
  case 'flywheel':return flyStory();
@@ -673,86 +738,135 @@ function detail(p,list){
 let prev='';
 
 let clearSteering=null;
-function runSteering(fig) {
+function runSteering(fig,initialScene){
  const find=(q,node=fig)=>node.querySelector(q);
  const all=(q,node=fig)=>Array.from(node.querySelectorAll(q));
- const range=find('.steer-player input'),play=find('[data-playback]'),cmd=all('[data-command]'),bridge=find('[data-bridge]'),bead=find('[data-bead]');
- const fields=all('[data-field]'),values=fields.map(f=>find('dd',f));
+ const range=find('.steer-player input'),play=find('[data-playback]');
+ const scenes=all('[data-scene]'),choices=all('[data-berry]');
  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
- const transform=(n,x,y,angle=0)=>n.setAttribute('transform','translate('+x+' '+y+') rotate('+angle+')');
+ const translate=(el,x,y,tail='')=>el.setAttribute('transform',`translate(${x} ${y})${tail}`);
+ const show=(el,yes)=>el.setAttribute('display',yes?'inline':'none');
  const clamp=x=>Math.min(1,Math.max(0,x));
- function ease(x,a,b){const u=clamp((x-a)/(b-a));return u*u*(3-2*u)}
- const set=(n,text)=>{if(n.textContent!==text)n.textContent=text};
- const panel=all('.steer-panel').map(w=>({
-  basket:find('[data-basket]',w),summary:find('.steer-result strong',w),lead:find('.steer-result span',w),
-  arms:all('[data-side]',w).map(el=>({upper:find('[data-upper]',el),lower:find('[data-lower]',el),
-    tool:find('[data-tool]',el),jaws:all('[data-jaw]',el),led:find('[data-led]',el),trail:find('[data-route]',el)}))
- }));
- function place(arm,r,grip,lift,active,shade){
-   const x=64+25*r-5*Math.sin(r*Math.PI);
-   const y=117-43*r-6*Math.sin(r*Math.PI)-lift;
-   const dx=x-40,dy=y-144,d=Math.hypot(dx,dy);
-   const q1=Math.atan2(dy,dx)-Math.acos(Math.min(1,(d*d+58*58-54*54)/(2*58*d)));
-   const elbowX=40+58*Math.cos(q1),elbowY=144+58*Math.sin(q1);
-   const q2=Math.atan2(y-elbowY,x-elbowX);
-   transform(arm.upper,40,144,q1*180/Math.PI);
-   transform(arm.lower,elbowX,elbowY,q2*180/Math.PI);
-   transform(arm.tool,x,y,-28*(1-r));
-   arm.jaws.forEach((jaw,j)=>transform(jaw,0,(j?-1:1)*(13.2-grip*5.7)));
-   arm.led.setAttribute('fill',active?shade:'#94a9a4');
-   arm.trail.setAttribute('stroke',shade);
-   arm.trail.setAttribute('opacity',active?(1-ease(r,.48,.97))*.88:0);
+ const ease=(x,a,b)=>{const u=clamp((x-a)/(b-a));return u*u*u*(10-15*u+6*u*u)};
+ const readStage=(el,guided=false)=>({
+   el,guided,marker:find('[data-marker]',el),route:find('[data-path]',el),names:find('[data-names]',el),
+   items:all('[data-item]',el).map(node=>({node,obj:find('[data-object]',node),shadow:find('[data-shadow]',node)})),
+   arms:all('[data-side]',el).map(node=>({
+    node,foot:find('[data-foot]',node),motor:find('[data-motor]',node),
+    upper:find('[data-upper]',node),lower:find('[data-lower]',node),tool:find('[data-tool]',node),jaws:all('[data-jaw]',node)
+   }))
+ });
+ const camera=readStage(find('.steer-frame'));
+ const panels=all('.steer-panel').map((el,i)=>readStage(el,i===1));
+ const duration=5.6;
+ let scene=initialScene==='cup'?'cup':'berry',target=steerFar;
+ let follow=!initialScene&&!reduce.matches;
+ let pos=0,running=false,shown=false,raf=0,previous=0,destroyed=false;
+ // Each link is 100 drawing units. Opposite elbow branches keep the two arms apart.
+ function place(arm,x,y,grip,lift){
+  const {bx,by,side}=arm,wx=x,wy=y+42;
+  const dx=wx-bx,dy=wy-by;
+  const q1=Math.atan2(dy,dx)+side*Math.acos(clamp(Math.hypot(dx,dy)/200));
+  const ex=bx+100*Math.cos(q1),ey=by+100*Math.sin(q1);
+  const q2=Math.atan2(wy-ey,wx-ex);
+  translate(arm.upper,bx,by,` rotate(${q1*180/Math.PI})`);
+  translate(arm.lower,ex,ey,` rotate(${q2*180/Math.PI})`);
+  translate(arm.tool,wx,wy);
+  const cup=scene==='cup',open=cup?27:26,closed=(cup?19.6:15)*(1+.09*lift)+5;
+  const gap=open+(closed-open)*grip;
+  arm.jaws.forEach((jaw,i)=>translate(jaw,i?gap:-gap,cup?5:0));
  }
- const auto=t('모델 예측','Model decides'),left=t('왼팔로 잡기','Left arm grasps'),right=t('오른팔로 잡기','Right arm grasps'),back=t('원위치 복귀','Return home');
- const duration=6.4,send=1.95,decision=2.55;
- let pos=reduce.matches?duration:0,command=0,running=!reduce.matches,shown=false,raf=0,previous=0,destroyed=false;
- const guidedLabel=find('.steer-guided .steer-model span');
- let lastCommand=-1;
- function updateInputs(){
-  if(lastCommand===command)return;
-  lastCommand=command;
-  const hasInput=command!==2;
-  const labels=[auto,command===0?t('왼팔 대기 / 오른팔 파지','Left waits / right grasps'):auto,t('별도 지정 없음','Not specified')];
-  if(command===1)labels[0]=back;
-  fields.forEach((f,i)=>{
-    set(values[i],labels[i]);f.classList.toggle('specified',hasInput && i===(command===0?1:0));
+ function prepare(stage,still){
+  const cup=scene==='cup',right=cup&&stage.guided;
+  const focus=cup?steerBerries.length:stage.guided?target:steerNear;
+  const [tx,ty]=cup?steerCup:steerBerries[focus];
+  stage.items.forEach(({node,obj,shadow},i)=>{
+    show(node,(i===steerBerries.length)===cup);
+    translate(obj,0,0);shadow.setAttribute('opacity','1');
   });
-  cmd.forEach((b,i)=>b.setAttribute('aria-pressed',String(command===i)));
-  bridge.style.color=hasInput?'#00795c':'#a5b2ae';
-  bridge.style.opacity=hasInput?'1':'.4';
+  stage.pick=stage.items[focus];
+  stage.arm=stage.arms[right?1:0];
+  stage.tx=tx;stage.ty=ty;
+  const color=stage.guided?'#00795c':'#405d6a';
+  stage.arms.forEach((arm,i)=>{
+    const active=arm===stage.arm&&!still;
+    arm.bx=cup?(i?250:110):154;arm.by=cup?221:213;arm.side=i?1:-1;
+    arm.sx=cup?(i?244:116):180;arm.sy=cup?154:142;
+    show(arm.node,cup||i===0);
+    arm.node.setAttribute('color',active?color:'#91a6aa');
+    translate(arm.foot,arm.bx,arm.by);translate(arm.motor,arm.bx,arm.by);
+    place(arm,arm.sx,arm.sy,0,0);
+  });
+  if(stage.names){
+   show(stage.names,cup);
+   all('text',stage.names).forEach((el,i)=>el.setAttribute('fill',i===Number(right)?color:'#607471'));
+  }
+  if(stage.marker)show(stage.marker,!cup);
+  show(stage.route,!still);
+  const {sx,sy}=stage.arm;
+  // The right gripper clears the waiting hand, then approaches the cup from its open side.
+  // Draw and sample the same cubic curves. The arm assignment is fixed before the first frame.
+  const backRow=!cup&&ty<70;
+  const dx=tx-sx,dy=ty-sy;
+  const curves=right?
+    [[sx,sy,221,115,190,99,155,99],[155,99,132,99,tx,109,tx,ty]]:
+    backRow?[[sx,sy,sx+.4*dx,sy-6,tx,sy-21,tx,ty]]:
+    [[sx,sy,sx+.25*dx,sy+dy*.36,sx+.73*dx,sy+dy*.7,tx,ty]];
+  stage.route.setAttribute('d',`M${sx} ${sy}`+curves.map(c=>' C'+c.slice(2).join(' ')).join(''));
+  stage.at=r=>{
+    const second=right&&r>.6;
+    const c=curves[second?1:0];
+    const t=right?(second?(r-.6)/.4:r/.6):r,u=1-t;
+    const component=i=>u*u*u*c[i]+3*u*u*t*c[i+2]+3*u*t*t*c[i+4]+t*t*t*c[i+6];
+    return [component(0),component(1)];
+  };
+  if(still)return;
+  find('.steer-result strong',stage.el).textContent=cup?
+    (right?t('오른팔','Right arm'):t('왼팔','Left arm')):berryName(focus);
+  find('.steer-result span',stage.el).textContent=stage.guided?
+    (cup?t('지정한 팔','Assigned arm'):t('지정한 대상','Selected target')):
+    (cup?t('가까운 팔','Nearer arm'):t('가까운 대상','Nearest target'));
+ }
+ function inputs(){
+  const cup=scene==='cup',auto=t('모델 예측','Model prediction');
+  scenes.forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.scene===scene)));
+  choices.forEach((el,i)=>{
+   el.hidden=cup;
+   el.setAttribute('aria-pressed',String(target===i));
+   el.style.top=100*steerBerries[i][1]/246+'%';
+  });
+  find('[data-state]').textContent=cup?t('양팔 관절 각도','Both arms’ joint angles'):t('팔 관절 각도','Arm joint angles');
+  find('[data-task]').textContent=cup?t('컵을 집어라','Pick up the cup'):t('딸기 하나를 집어라','Pick up a strawberry');
+  const names={step:auto,role:cup?t('오른팔로 집어라','Use the right arm'):t('단일 팔','Single arm'),
+    target:cup?auto:berryName(target)+'  ('+steerBerries[target].slice(0,2).join(', ')+')'};
+  all('[data-field]').forEach(el=>{
+   el.classList.toggle('specified',el.dataset.field===(cup?'role':'target'));
+   find('dd',el).textContent=names[el.dataset.field];
+  });
+  find('[data-example]').textContent=cup?
+   t('컵은 왼팔 바로 앞에 있다. 오른팔을 지정하면 왼팔은 그대로 있고 오른팔이 처음부터 컵을 향해 뻗는다.',
+     'The cup sits in front of the left arm. When the right arm is assigned, it reaches across from the start while the left arm stays still.'):
+   t('오른쪽 화면에서 딸기를 선택하면 해당 위치가 목표로 전달된다. 왼쪽에서는 같은 장면에서 가장 가까운 딸기를 집는다.',
+     'Select a berry in the right view to send its position as the target. In the left view, the arm picks the nearest berry.');
+  prepare(camera,true);
+  panels.forEach(stage=>prepare(stage,false));
  }
  function frame(){
-  updateInputs();
-  const at=pos>=decision,hasInput=command!==2,rightward=at&&command===0,home=at&&command===1;
-  const before=.54*ease(pos,.25,send),after=ease(pos,decision,4.88);
-  const normal=before+(1-before)*after;
-  const gripped=ease(pos,4.88,5.38),lift=ease(pos,5.4,6.17)*7;
-  const applied=hasInput&&at;
-  const shade=applied?'#008362':'#385753';
-  const advance=t('왼팔 접근','Left arm reaches');
-  const sent=clamp((pos-send)/(decision-send));
-  bead.setAttribute('cy',String(2+sent*24));
-  bead.setAttribute('opacity',hasInput&&sent>0&&sent<1?'1':'0');
-  fig.classList.toggle('is-sending',hasInput&&pos>=send&&pos<decision+.36);
-  fig.classList.toggle('is-applied',applied);
-  const actionRight=command===0?right:command===1?back:left;
-  set(guidedLabel,!hasInput?t('기본 입력만','Base only'):applied?t('기본 입력 + 외부 지시','Base + external input'):pos>=send?t('외부 지시 수신 중','Receiving input'):t('기본 입력만','Base only'));
-  panel.forEach((p,i)=>{
-    const altered=i===1&&applied,returning=i===1&&home;
-    const l=altered?before*(1-ease(pos,decision,4.15)):normal;
-    const r=i===1&&rightward?ease(pos,2.76,4.88):0;
-    const picked=returning?0:lift;
-    transform(p.basket,0,-picked);
-    place(p.arms[0],l,altered?0:gripped,altered?0:picked,!altered,'#385753');
-    place(p.arms[1],r,altered&&!returning?gripped:0,altered&&!returning?picked:0,altered&&!returning,shade);
-    set(p.lead,advance);
-    set(p.summary,i===0?left:actionRight);
-    p.summary.classList.toggle('chosen',pos>=decision);
-    p.lead.classList.toggle('chosen',pos<decision);
+  const reach=ease(pos,.55,3.03),grip=ease(pos,3.07,3.67),lift=ease(pos,3.74,4.7);
+  const height=lift*(scene==='cup'?32:26);
+  panels.forEach(({tx,ty,arm,at,route,pick,marker})=>{
+   const [x,y]=at(reach);
+   place(arm,x,y-height,grip,lift);
+   route.setAttribute('opacity',.85*(1-ease(reach,.45,.93)));
+   translate(pick.obj,0,-height,` scale(${1+.09*lift})`);
+   pick.shadow.setAttribute('opacity',String(1-.55*lift));
+   if(marker&&scene==='berry'){
+    translate(marker,tx,ty-height);
+    choices[target].style.top=100*(ty-height)/246+'%';
+   }
   });
   const pct=Math.round(1000*pos/duration);
-  range.value=String(pct);
-  range.style.setProperty('--pct',pct/10+'%');
+  range.value=String(pct);range.style.setProperty('--pct',pct/10+'%');
   range.setAttribute('aria-valuetext',Math.round(pct/10)+'%');
   const mode=running?'pause':pos>=duration?'again':'go';
   if(play.dataset.status!==mode){
@@ -767,7 +881,10 @@ function runSteering(fig) {
   raf=0;
   if(previous)pos=Math.min(duration,pos+Math.min(.075,(time-previous)/1000));
   previous=time;
-  if(pos>=duration)running=false;
+  if(pos>=duration){
+   if(follow){follow=false;scene='cup';start();return}
+   running=false;
+  }
   frame();schedule();
  }
  function schedule(){
@@ -778,28 +895,34 @@ function runSteering(fig) {
     previous=raf=0;
   }
  }
- function restart(from=0){
-  pos=from;previous=0;running=true;frame();schedule();
+ function start(){
+  inputs();previous=0;running=!reduce.matches;pos=running?0:duration;
+  frame();schedule();
  }
- cmd.forEach((b,i)=>b.addEventListener('click',()=>{
-   command=i;
-   if(reduce.matches){running=false;pos=duration;frame();schedule()}
-   else restart(send-.3);
+ // Play both examples once on first visit. A manual choice stays on that example.
+ scenes.forEach(el=>el.addEventListener('click',()=>{
+  follow=false;scene=el.dataset.scene;start();
  }));
+ choices.forEach((el,i)=>el.addEventListener('click',()=>{
+  follow=false;target=i;start();
+ }));
+ function restart(){
+  follow=false;pos=previous=0;running=true;frame();schedule();
+ }
  play.addEventListener('click',()=>{
-   if(pos>=duration){restart();return}
-   running=!running;frame();schedule();
+  if(pos>=duration){restart();return}
+  running=!running;frame();schedule();
  });
- find('[data-restart]').addEventListener('click',()=>restart());
+ find('[data-restart]').addEventListener('click',restart);
  range.addEventListener('input',()=>{
-   running=false;pos=Number(range.value)/1000*duration;frame();schedule();
+  follow=false;running=false;pos=Number(range.value)/1000*duration;frame();schedule();
  });
- const motion=()=>{if(reduce.matches){pos=duration;running=false;frame();schedule()}};
+ const motion=()=>{if(reduce.matches){follow=false;pos=duration;running=false;frame();schedule()}};
  const io=new IntersectionObserver(([item])=>{shown=item.isIntersecting;schedule()});
  io.observe(find('.steer-compare'));
  document.addEventListener('visibilitychange',schedule);
  reduce.addEventListener('change',motion);
- frame();
+ start();
  return ()=>{destroyed=true;io.disconnect();document.removeEventListener('visibilitychange',schedule);
   reduce.removeEventListener('change',motion);schedule()};
 }
@@ -825,7 +948,7 @@ function render(){
   ?Array.from(root.querySelectorAll('.rf-sheet[open], .rf-site input[type=radio]:checked'),el=>[(en?'en':'ko')+el.id.slice(2),el.tagName==='DETAILS'?'open':'checked'])
   :[];
  root.innerHTML=p?detail(p,list):home();
- if(key==='vla')clearSteering=runSteering(root.querySelector('.steering'));
+ if(key==='vla')clearSteering=runSteering(root.querySelector('.steering'),route[1]);
  for(const [id,prop] of restore){
   const node=root.querySelector('#'+id);
   if(node)node[prop]=true;
