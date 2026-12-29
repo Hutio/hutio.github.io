@@ -31,7 +31,7 @@ const linkedIn=()=>'https://www.linkedin.com/in/jongholee54/?locale='+t('ko-KR',
 const contact=()=>'<div class="contact"><a href="mailto:liberaljh@gmail.com">'+icon('mail')+'Email</a><a href="'+linkedIn()+'" target="_blank" rel="noopener noreferrer">'+icon('in')+'LinkedIn</a><a class="cv" href="'+resume()+'" type="application/pdf" hreflang="'+t('ko','en')+'" target="_blank" rel="noopener">'+icon('file')+t('이력서','Résumé')+'</a></div>';
 const foot=()=>'<footer><span>© 2026 Jongho Lee</span><button class="quick" data-up>'+t('맨 위로 ↑','Back to top ↑')+'</button></footer>';
 function projects(){return [
-{id:'vla',title:t('팔과 작업 대상을 지정할 수 있는 VLA','VLA policies for arm and target selection'),meta:t("2026  /  대동에이아이랩","2026  /  Daedong AI Lab"),summary:t("양팔 로봇이 움직이는 도중에도 사용할 팔과 목표를 따로 지정할 수 있게 했습니다. 양팔 PiPER로 팔 선택을, 단일 팔 UR5e로 접근 중 목표 변경을 시험했습니다.","I designed separate inputs for arm roles and target positions. I tested arm selection on the two-arm PiPER and mid-reach target changes on the single-arm UR5e."),poster:'gripper.jpg',movie:'switch'},
+{id:'vla',title:t('VLA의 실행 흐름을 바꾸는 외부 제어 입력','Steering a VLA during execution'),meta:t("2026  /  대동에이아이랩","2026  /  Daedong AI Lab"),summary:t("상위 VLM이나 작업자가 실행 중에 작업 단계와 팔별 역할을 지정할 수 있도록 VLA 입력을 설계했습니다. PiPER에서 팔 선택을, UR5e에서 접근 중 목표 변경을 시험했습니다.","I designed inputs that let a supervisory VLM or an operator steer a policy by specifying subtasks and arm roles. I tested arm choice on PiPER and mid-reach target changes on UR5e."),poster:'gripper.jpg',movie:'switch'},
 {id:'flywheel',title:t('로봇 학습 인프라와 데이터 플라이휠','Robot learning infrastructure and data flywheel'),meta:t("2025–2026  /  대동에이아이랩","2025–2026  /  Daedong AI Lab"),summary:t("시연을 수집하고, 자율 실행 중 사람이 교정한 구간을 골라 다음 학습에 반영하는 시스템을 구축했습니다. 제어 플랫폼부터 데이터 검수 도구와 학습 서버까지 8개 도구를 단독 개발했습니다.","I built eight tools to collect demonstrations, isolate human corrections during autonomous runs and feed them back into training. They include the robot control platform, data review tools and model server.")},
 {id:'berry',title:t('양팔 딸기 수확 로봇','Bimanual strawberry harvesting'),meta:t("2025.01 – 2026.05  /  대동에이아이랩","Jan 2025 – May 2026  /  Daedong AI Lab"),summary:t("왼팔로 딸기를 받치고 오른팔로 줄기를 자르도록 핑거와 가위를 설계했습니다. 양팔 시연으로 동작 예측 모델 π0.5를 파인튜닝해 온실에서 시험했습니다.","I designed a gripper to support the berry and shears to cut its stem. I fine-tuned the π0.5 robot policy on bimanual demonstrations and tested it in a greenhouse."),poster:'harvester.webp',movie:'berry'},
 {id:'whole',title:t('휴머노이드의 몸통과 양팔 협응 제어','Whole-body control for bimanual manipulation'),meta:t("2026  /  대동에이아이랩","2026  /  Daedong AI Lab"),summary:t("토마토 잎을 자를 때 양손은 잎과 가위를 조작합니다. 작업자가 몸을 숙이면 RB-Y1의 몸통도 움직여 가위의 접근 각도를 조절할 수 있게 했습니다.","Removing tomato leaves takes both hands, one for the leaf and one for the shears. I mapped the operator’s shoulders and head tilt to the RB-Y1 torso to adjust the cutting angle."),poster:'rby1-cut.jpg',movie:'rby1-cut'},
@@ -432,88 +432,82 @@ function gallery14(items,label){
  return '<figure class="plate13 stack14">'+mediaButton(...items[0])+'<figcaption>'+items[0][1]+'</figcaption><button class="show13" type="button" data-plate="'+items[1][0]+'">'+label+icon('out',14)+'</button></figure>'
 }
 // Side-by-side schematics share one observation loop. Only the target input changes.
-function steeringFigure(){
- const panel=guided=>{
-  const ink='#1d3432', muted='#526461', wire='#728582', teal='#00745d';
-  const accent=guided?teal:ink;
-  const txt=(x,y,label,size=14,color=ink,weight=530,anchor='middle')=>
-   '<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+color+'" font-weight="'+weight+'" text-anchor="'+anchor+'">'+label+'</text>';
-  const box=(x,y,w,h,fill,stroke='none',r=6)=>
-   '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'"/>';
-  const line=(d,c=wire,w=1.35,dash='')=>
-   '<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
-  const tip=(x,y,angle=0,color=wire)=>
-   '<path d="M-4-7L0 0L4-7Z" transform="translate('+x+' '+y+') rotate('+angle+')" fill="'+color+'"/>';
-  const dot=(x,y,r,fill,edge='none',w=1)=>
-   '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+edge+'" stroke-width="'+w+'"/>';
-  // The grippers and dashed route illustrate an instruction, not a measured trajectory.
-  const hand=(x,y,closed)=>{
-   const a=closed?13:18;
-   const jaw='M-'+a+' -30v20l6 7H'+(a-6)+'l6-7v-20';
-   return '<g transform="translate('+x+' '+y+')">'+
-    box(-11,9,22,21,'#c4d1ce','#425956',3)+
-    box(-15,4,30,10,'#e8eeec','#425956',3)+
-    line(jaw,'#354c48',6)+line(jaw,'#e6eeec',3.2)+
-    box(-22,-5,44,13,'#edf2f1','#405551',3)+
-    dot(-15,1.5,2,'#526965')+dot(15,1.5,2,'#526965')+
-    box(-7,-1.5,14,6,'#829a95','none',1.6)+'</g>';
-  };
-  const target=(x,label,active)=>{
-   const color=active?accent:'#8b9694';
-   return (active?dot(x,223,20,'none',guided?'#8bccb9':'#a1b4b0',1.25):'')+
-    dot(x,223,15,active?color:'#fff',color,1.4)+txt(x,228,label,14.5,active?'#fff':'#6f7e7c',660);
-  };
-  const act=box(1,193,338,180,'#f7f9f8','#dfe6e3',7)+
-    line('M136 204V358','#d7dfdd',1,'3 5')+
-    dot(73,254,13,'#afc2be','#39524d',1.3)+
-    hand(73,275,true)+
-    txt(73,344,t('왼팔','Left arm'),13,muted,570)+
-    txt(73,361,t('파지 유지','Keep holding'),14,ink,630)+
-    target(186,'A',!guided)+target(287,'B',guided)+
-    line('M236 261Q222 244 201 238',guided?'#b3c0bd':accent,guided?1.5:2,guided?'3 4':'')+
-    tip(201,238,110,guided?'#b3c0bd':accent)+
-    (guided?line('M236 261Q251 244 272 238',teal,2.5)+tip(272,238,-110,teal):'')+
-    hand(236,296,false)+
-    txt(236,344,t('오른팔','Right arm'),13,muted,570)+
-    txt(236,361,guided?t('목표를 B로 변경','Retarget to B'):t('A로 접근','Approach A'),14,accent,660);
-  const observation=
-   box(1,116,130,54,'#fff','#bbc9c6')+
-   txt(66,138,t('카메라 영상','Camera images'),14,ink,550)+
-   txt(66,157,t('관절 상태','Joint states'),14,ink,550)+
-   line('M132 143H165')+tip(166,143,-90)+
-   box(168,116,171,54,ink)+
-   txt(253.5,139,'VLA',17,'#fff',680)+
-   txt(253.5,158,t('다음 동작 예측','Predict next motion'),13.5,'#d8e8e4',500)+
-   line('M253.5 170V190')+tip(253.5,192)+
-   line('M66 193V173')+tip(66,171,180);
-  const original=box(1,1,338,37,'#eff2f1','#dbe1df')+
-   '<g transform="translate('+(en?70:103)+' 12)">'+
-   box(0,6,12,10,'none',muted,2)+line('M2 6V4a4 4 0 0 1 8 0v2',muted,1.5)+dot(6,11,1.3,muted)+'</g>'+
-   txt(181,25,t('작업 지시 고정','Fixed task instruction'),15,ink,650)+
-   line('M253.5 38V113')+tip(253.5,115)+
-   txt(120,70,t('팔의 역할이나 목표 위치를','No separate control over'),14,muted,510)+
-   txt(120,90,t('따로 지정할 수 없음','arm roles or targets'),14,muted,510);
-  const setting=(x,label,value,hot=false)=>
-   txt(x,69,label,13,hot?teal:muted,560)+txt(x,88,value,14.5,hot?teal:ink,670);
-  const updated=box(1,1,338,37,'#fff','#89b9ab')+
-   txt(108,25,t('상위 VLM (작업 계획)','VLM task planner'),14.5,teal,660)+
-   txt(201,25,t('또는','or'),12,muted,470)+txt(266,25,t('작업자','Operator'),14.5,ink,620)+
-   line('M170 38V47',teal)+tip(170,50,0,teal)+
-   box(1,51,338,47,'#f2f5f4')+box(220,51,119,47,'#daf3e9','#79bca8',5)+line('M110 59V90','#d2ddda',1)+
-   setting(55,t('작업 단계','Subtask'),t('유지','Unchanged'))+
-   setting(165,t('팔별 역할','Arm roles'),t('유지','Unchanged'))+
-   setting(279.5,t('오른팔 목표','Right arm target'),'A → B',true)+
-   line('M279.5 98V113',teal,2)+tip(279.5,115,0,teal);
-  const heading=guided?t('실행 중 목표만 변경','Retarget during execution'):t('시연에서 배운 동작 반복','Repeat learned behavior');
-  const label=guided?t('제어 입력 추가','Added control inputs'):t('초기 VLA','Initial VLA');
-  const desc=guided?t('상위 VLM이나 작업자가 작업 단계와 팔별 역할은 유지하고 오른팔 목표만 A에서 B로 바꾼다.','The VLM or operator keeps the subtask and arm assignments and redirects the right arm from A to B.'):t('작업 지시가 고정돼 있어 실행 중 오른팔의 목표만 바꿀 수 없다.','With a fixed instruction, there is no input to redirect only the right arm.');
-  return '<div class="policy-panel'+(guided?' revised':'')+'"><div class="policy-heading"><span>'+label+'</span><h2>'+heading+'</h2></div>'+
-   '<svg role="img" aria-label="'+desc+'" viewBox="0 0 340 374" width="340" height="374">'+
-    (guided?updated:original)+act+observation+'</svg></div>';
+// Top view of the same workspace in both conditions. All geometry is schematic.
+// Two-link inverse kinematics keeps the base fixed and both link lengths constant.
+function steerBench(which) {
+ const id='pick-'+which+'-';
+ const lng=t('왼팔','Left arm'),rng=t('오른팔','Right arm');
+ function disc(x,y,r,color,edge='none',w=1){
+  return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+color+'" stroke="'+edge+'" stroke-width="'+w+'"/>';
+ }
+ function bar(x,y,w,h,r,color,border='none'){
+  return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+color+'" stroke="'+border+'"/>';
+ }
+ function fruit(x,y,r,berry=false,turn=0){
+  const leaf='<path fill="#46814c" d="M-6 -6Q-7 -12 -1 -8L2 -13L3 -8L8 -9L5 -4L2 -6L0 -3L-2 -6Z"/>';
+  const item=berry?'<path d="M-10 -3C-10 -11 10 -11 10 -3Q10 5 0 11Q-10 5 -10 -3" fill="#d55239" stroke="#ad3c2b"/>'+leaf+
+    [[-5,-2],[0,1],[5,-2],[-3,3],[2,5]].map(([a,b])=>disc(a,b,.72,'#ffdb93')).join(''):
+    disc(0,0,10,'url(#'+id+'citrus)','#d77c25',.7)+disc(-2,-3,1.25,'#a96918')+
+    '<path d="M-1 -3Q1 -10 7 -8Q4 -2 -1 -3" fill="#527643"/>';
+  return '<g transform="translate('+x+' '+y+') rotate('+turn+') scale('+r/10+')">'+disc(1,2.5,10,'#94602e46')+item+'</g>';
+ }
+ const reference='<defs><pattern id="'+id+'grid" width="16" height="16" patternUnits="userSpaceOnUse">'+disc(8,8,.76,'#ced9d6')+
+  '</pattern><radialGradient id="'+id+'citrus" cx="34%" cy="28%" r="78%"><stop stop-color="#ffc552"/><stop offset="1" stop-color="#e77d16"/></radialGradient>'+
+  '<linearGradient id="'+id+'arm" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f9fbfa"/><stop offset=".6" stop-color="#dfe8e6"/><stop offset="1" stop-color="#b7c9c6"/></linearGradient></defs>';
+ const basket='<g data-basket>'+
+   '<ellipse cx="170" cy="74" rx="42" ry="37" fill="#f0d4a4" stroke="#987047" stroke-width="2"/>'+
+   '<ellipse cx="170" cy="74" rx="39.2" ry="34.4" fill="none" stroke="#b6844c" stroke-width="4" stroke-dasharray="2.6 2"/>'+
+   '<ellipse cx="170" cy="74" rx="36.4" ry="31.5" fill="#e0b77c" stroke="#9f7347"/>'+
+   '<ellipse cx="170" cy="75" rx="32" ry="28" fill="none" stroke="#c2985e"/>'+
+   bar(114,69,16,10,3,'#dbb178','#976c3c')+bar(210,69,16,10,3,'#dbb178','#976c3c')+
+   fruit(157,62,10,false,15)+fruit(180,60,10,true,22)+fruit(191,77,10,false,-30)+fruit(151,83,9,true,-17)+fruit(173,88,11,false,30)+'</g>';
+ const pin=(x,y,r)=>disc(x,y,r,'#304747','#203937',1)+disc(x,y,r*.69,'#97aeaa')+disc(x,y,r*.45,'#ecf2f0');
+ const link=(len,width)=>bar(0,-width/2,len,width,width*.22,'url(#'+id+'arm)','#516762')+
+  bar(10,-width/2+2,len-20,1.6,.8,'#fff')+bar(16,-1,len-32,2,1,'#a1b6b2');
+ const mkArm=(side)=>{
+  const l=side==='L';
+  return '<g data-side="'+side+'" '+(l?'':'transform="translate(340 0) scale(-1 1)"')+'>'+
+   bar(20,125,40,36,7,'#e5ecea','#9baea9')+[[25,130],[55,130],[25,156],[55,156]].map(([x,y])=>disc(x,y,1.7,'#829692')).join('')+
+   '<path data-route d="M93 103Q105 87 121 74" fill="none" stroke="#627671" stroke-dasharray="3 4" stroke-linecap="round" stroke-width="1.6"/>'+
+   '<g data-upper>'+link(58,18)+'</g><g data-lower>'+link(54,15)+pin(0,0,10)+'</g>'+
+   pin(40,144,13)+'<circle data-led cx="40" cy="144" r="4.6" fill="#c1d1cd"/>'+
+   '<g data-tool>'+pin(0,0,9)+bar(4,-8.5,11,17,2,'#384d4d','#1c3834')+bar(11,-15,8,30,2,'#47615f','#1f3634')+
+   [1,-1].map(sign=>'<g data-jaw="'+sign+'">'+bar(17,-2.5,19,5,1.4,'#263c3c')+bar(25,-2.6,9,5.2,.9,'#536f6d')+'</g>').join('')+
+   '</g></g>';
  };
- return '<figure class="steering"><div class="policy-compare">'+panel(false)+panel(true)+'</div>'+
-  '<figcaption>'+t('상위 VLM이 영상과 작업 지시를 보고 계획을 세우는 동안에도 VLA는 동작을 계속 예측한다. 새 목표는 다음 예측부터 반영한다.','The VLA keeps predicting motion while the supervisory VLM plans from the scene and task instruction. A target update takes effect at the next prediction.')+'</figcaption></figure>';
+ const art=reference+bar(0,0,340,170,5,'#f4f7f6')+bar(0,0,340,170,5,'url(#'+id+'grid)')+
+  '<ellipse cx="170" cy="78" rx="44" ry="37" fill="#1628241a"/>'+basket+mkArm('L')+mkArm('R')+
+  '<g font-size="13.5" font-weight="550" fill="#495f5b" text-anchor="middle"><text x="40" y="24">'+lng+'</text><text x="300" y="24">'+rng+'</text></g>';
+ return '<svg class="bench" viewBox="0 0 340 170" width="340" height="170" aria-hidden="true">'+art+'</svg>';
 }
+function steeringFigure(){
+ const commands=[t('오른팔로 잡기','Use right arm'),t('원위치 복귀','Return home'),t('지시 해제','Clear input')];
+ const choose=commands.map((v,i)=>'<button type="button" data-command="'+i+'" aria-pressed="'+(i===0)+'">'+v+'</button>').join('');
+ const cell=(field,ko,enText)=>'<div data-field="'+field+'"><dt>'+t(ko,enText)+'</dt><dd></dd></div>';
+ const column=(i,ko,english)=>'<div class="steer-panel'+(i?' steer-guided':'')+'"><div class="steer-model"><strong>VLA</strong><span>'+t(ko,english)+'</span></div>'+
+    '<div class="steer-axis" aria-hidden="true"></div>'+steerBench(i)+'<div class="steer-result" aria-live="polite"><span></span><strong></strong></div></div>';
+ return '<figure class="steering">'+
+  '<div class="steer-pair">'+
+    '<div class="steer-base"><div class="steer-tag"><h2>'+t('기본 Model Input','Base model inputs')+'</h2><span>'+t('PiPER 입력 예시','PiPER example')+'</span></div>'+
+    '<div class="steer-sample"><div class="steer-frame"><img src="'+src('arm-miss.jpg')+'" alt="'+t('PiPER의 헤드 카메라에 보이는 바구니와 양팔','PiPER head camera showing both arms and the fruit basket')+'"><span>'+t('헤드 카메라','Head camera')+'</span></div>'+
+    '<div class="steer-values"><div><b>'+t('로봇 상태','Robot state')+'</b><span>q = [0.12, −0.35, …] rad</span></div>'+
+    '<div><b>Task</b><span>'+t('과일 바구니 비우기','Empty the fruit basket')+'</span></div></div></div></div>'+
+    '<div class="steer-plus"><div class="steer-tag"><h2>'+t('Model Input 추가','Additional model inputs')+'</h2><span>'+t('상위 VLM 또는 작업자','VLM or operator')+'</span></div>'+
+     '<dl class="steer-values">'+cell('step','작업 단계','Subtask')+cell('role','팔별 역할','Arm roles')+cell('target','목표 위치','Target')+'</dl></div>'+
+  '</div>'+
+  '<svg class="steer-bus" viewBox="0 0 720 32" preserveAspectRatio="none" aria-hidden="true">'+
+    '<path d="M173 0V28M173 12H465V28" stroke="#83938f" stroke-width="1.45" fill="none"/>'+
+    '<path d="M169 24L173 32L177 24ZM461 24L465 32L469 24Z" fill="#718581"/>'+
+    '<circle cx="173" cy="12" r="3.1" fill="#718581"/>'+
+    '<g data-bridge><path d="M597 0V28" stroke="currentColor" stroke-width="2"/><path d="M592 23L597 32L602 23Z" fill="currentColor"/><circle data-bead cx="597" cy="3" r="4.4" fill="currentColor"/></g></svg>'+
+  '<div class="steer-compare">'+column(0,'기본 입력만','Base only')+column(1,'외부 지시 반영','With steering')+'</div>'+
+  '<div class="steer-actions" role="group" aria-label="'+t('작업 도중 외부에서 보낼 지시 선택','Choose a command to send mid-task')+'">'+
+   '<strong>'+t('외부 지시','Steer the VLA')+'</strong><div>'+choose+'</div></div>'+
+  '<div class="steer-player"><button type="button" data-playback></button><input aria-label="'+t('동작 예시 재생 위치','Example timeline')+'" type="range" min="0" max="1000" step="1" value="0"><button type="button" data-restart aria-label="'+t('처음부터 다시 보기','Replay from the start')+'" title="'+t('처음부터 다시 보기','Replay from the start')+'"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8a7 7 0 1 1 1 7M3 3v5h5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>'+
+  '<figcaption>'+t('PiPER 동작 개념도. 상위 시각언어모델(VLM)이나 작업자가 다음 단계나 팔의 역할을 지정하면 VLA가 관절 궤적을 예측한다.','PiPER schematic. An operator or a supervisory vision-language model (VLM) can set the next subtask or assign arm roles. The VLA predicts the joint trajectories.')+'</figcaption></figure>';
+}
+
+
 
 function story(id){switch(id){
  case 'flywheel':return flyStory();
@@ -540,9 +534,9 @@ return steeringFigure()+
 block(t("딸기 수확에서 발견한 문제와 토마토 적엽 설계","From a missed stem to a new control input"),
 t("딸기 수확 실험에서 왼팔은 과실을 제대로 받쳤지만 오른팔은 옆 줄기를 잘랐다. 왼팔의 파지를 유지한 채 오른팔 가위의 절단점만 바꿀 수 있어야 했다.","In a harvesting trial, the left arm supported the correct strawberry while the right arm cut a neighboring stem. I needed to change the cutting point without disturbing the left arm’s grasp."),
 t("토마토의 아래쪽 잎을 제거하는 적엽 로봇에는 이 기능을 설계 단계부터 반영했다. “아래에서 세 번째 잎까지만 잘라 주세요”라는 지시를 받으면 VLM이 자를 잎을 고르고, 각 잎의 절단점을 오른팔의 목표로 전달하는 구조다.","I built that distinction into the design for removing lower leaves from tomato plants. Given “Remove only the bottom three leaves,” the VLM would select the leaves and send each cutting point to the right arm as a target."))+
-'<div id="architecture">'+block(t("VLA 내부에서 목표 위치를 두 번 쓰는 이유","Two uses for the same target inside the VLA"),
-t("작업자나 상위 VLM이 목표를 바꾸면 동작 예측 모델(VLA)은 새 대상을 구별하고 팔의 궤적을 수정해야 한다. 하나의 목표 위치를 두 모듈에 서로 다른 형태로 전달했다.","When an operator or supervisory vision-language model changes the target, the VLA must identify the new object and redirect the arm. I passed the same target to two modules in different forms."),
-data([[t("장면 해석","Scene interpretation"),t("영상과 목표 좌표를 읽는 VLM 백본은 작업 단계와 팔별 역할을 예측한다. 목표점은 영상 속 2D 좌표를 텍스트로 변환해 입력했다.","The VLA’s internal vision-language backbone predicts the subtask and each arm’s role from images and the 2D target point, encoded as text.")],[t("동작 생성","Motion generation"),t("Action Expert는 추적한 목표와 로봇 상태를 수치 벡터로 받아 동작을 생성한다. 단일 팔 로봇 UR5e에서는 그리퍼와 목표를 같은 카메라 좌표계로 변환해 둘 사이의 거리를 계산했다.","The Action Expert combines a tracked target vector with the robot state to generate motion. On the single-arm UR5e, I computed the distance between gripper and target in a shared camera frame.")]]),
+'<div id="architecture">'+block(t("외부 지시를 VLA의 동작 예측에 반영하는 방법","How an external command shapes the next action"),
+t("VLA는 작업 단계와 팔별 역할을 스스로 예측한다. 외부에서 한 항목을 지정하면 해당 값만 우선 적용하고, 나머지는 모델의 예측을 따른다.","The VLA predicts the next subtask and each arm’s role. An external command overrides only the specified fields. The model predicts the rest."),
+data([[t("장면 해석","Scene interpretation"),t("목표 위치를 지정하면 VLA 내부의 VLM 백본은 카메라 영상과 함께 2D 좌표를 텍스트로 받아 대상을 식별한다.","When a target is specified, the VLA’s vision-language backbone identifies it from the image and a 2D point encoded as text.")],[t("동작 생성","Motion generation"),t("Action Expert는 작업 단계와 팔별 역할을 바탕으로 로봇 상태와 추적한 목표의 수치 벡터에서 동작을 예측한다. 단일 팔 로봇 UR5e에서는 그리퍼와 목표를 같은 카메라 좌표계로 변환해 둘 사이의 거리를 계산했다.","The Action Expert conditions on the subtask and arm roles, then predicts motion from the robot state and tracked target features. On the single-arm UR5e, I computed the distance between gripper and target in a shared camera frame.")]]),
 
 t("같은 자세도 물체에 다가가는 중인지 물러나는 중인지에 따라 다음 동작이 달라진다. 현재 영상에 앞선 5초 동안의 영상과 관절 이력을 더해 이동 방향을 알 수 있게 했다.","The same pose can occur on approach and retreat. I included images and joint states from the preceding five seconds to distinguish the two."),
 policyFigure())+'</div>'+
@@ -677,7 +671,141 @@ function detail(p,list){
  return start+content+end+foot()+'</article>';
 }
 let prev='';
+
+let clearSteering=null;
+function runSteering(fig) {
+ const find=(q,node=fig)=>node.querySelector(q);
+ const all=(q,node=fig)=>Array.from(node.querySelectorAll(q));
+ const range=find('.steer-player input'),play=find('[data-playback]'),cmd=all('[data-command]'),bridge=find('[data-bridge]'),bead=find('[data-bead]');
+ const fields=all('[data-field]'),values=fields.map(f=>find('dd',f));
+ const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+ const transform=(n,x,y,angle=0)=>n.setAttribute('transform','translate('+x+' '+y+') rotate('+angle+')');
+ const clamp=x=>Math.min(1,Math.max(0,x));
+ function ease(x,a,b){const u=clamp((x-a)/(b-a));return u*u*(3-2*u)}
+ const set=(n,text)=>{if(n.textContent!==text)n.textContent=text};
+ const panel=all('.steer-panel').map(w=>({
+  basket:find('[data-basket]',w),summary:find('.steer-result strong',w),lead:find('.steer-result span',w),
+  arms:all('[data-side]',w).map(el=>({upper:find('[data-upper]',el),lower:find('[data-lower]',el),
+    tool:find('[data-tool]',el),jaws:all('[data-jaw]',el),led:find('[data-led]',el),trail:find('[data-route]',el)}))
+ }));
+ function place(arm,r,grip,lift,active,shade){
+   const x=64+25*r-5*Math.sin(r*Math.PI);
+   const y=117-43*r-6*Math.sin(r*Math.PI)-lift;
+   const dx=x-40,dy=y-144,d=Math.hypot(dx,dy);
+   const q1=Math.atan2(dy,dx)-Math.acos(Math.min(1,(d*d+58*58-54*54)/(2*58*d)));
+   const elbowX=40+58*Math.cos(q1),elbowY=144+58*Math.sin(q1);
+   const q2=Math.atan2(y-elbowY,x-elbowX);
+   transform(arm.upper,40,144,q1*180/Math.PI);
+   transform(arm.lower,elbowX,elbowY,q2*180/Math.PI);
+   transform(arm.tool,x,y,-28*(1-r));
+   arm.jaws.forEach((jaw,j)=>transform(jaw,0,(j?-1:1)*(13.2-grip*5.7)));
+   arm.led.setAttribute('fill',active?shade:'#94a9a4');
+   arm.trail.setAttribute('stroke',shade);
+   arm.trail.setAttribute('opacity',active?(1-ease(r,.48,.97))*.88:0);
+ }
+ const auto=t('모델 예측','Model decides'),left=t('왼팔로 잡기','Left arm grasps'),right=t('오른팔로 잡기','Right arm grasps'),back=t('원위치 복귀','Return home');
+ const duration=6.4,send=1.95,decision=2.55;
+ let pos=reduce.matches?duration:0,command=0,running=!reduce.matches,shown=false,raf=0,previous=0,destroyed=false;
+ const guidedLabel=find('.steer-guided .steer-model span');
+ let lastCommand=-1;
+ function updateInputs(){
+  if(lastCommand===command)return;
+  lastCommand=command;
+  const hasInput=command!==2;
+  const labels=[auto,command===0?t('왼팔 대기 / 오른팔 파지','Left waits / right grasps'):auto,t('별도 지정 없음','Not specified')];
+  if(command===1)labels[0]=back;
+  fields.forEach((f,i)=>{
+    set(values[i],labels[i]);f.classList.toggle('specified',hasInput && i===(command===0?1:0));
+  });
+  cmd.forEach((b,i)=>b.setAttribute('aria-pressed',String(command===i)));
+  bridge.style.color=hasInput?'#00795c':'#a5b2ae';
+  bridge.style.opacity=hasInput?'1':'.4';
+ }
+ function frame(){
+  updateInputs();
+  const at=pos>=decision,hasInput=command!==2,rightward=at&&command===0,home=at&&command===1;
+  const before=.54*ease(pos,.25,send),after=ease(pos,decision,4.88);
+  const normal=before+(1-before)*after;
+  const gripped=ease(pos,4.88,5.38),lift=ease(pos,5.4,6.17)*7;
+  const applied=hasInput&&at;
+  const shade=applied?'#008362':'#385753';
+  const advance=t('왼팔 접근','Left arm reaches');
+  const sent=clamp((pos-send)/(decision-send));
+  bead.setAttribute('cy',String(2+sent*24));
+  bead.setAttribute('opacity',hasInput&&sent>0&&sent<1?'1':'0');
+  fig.classList.toggle('is-sending',hasInput&&pos>=send&&pos<decision+.36);
+  fig.classList.toggle('is-applied',applied);
+  const actionRight=command===0?right:command===1?back:left;
+  set(guidedLabel,!hasInput?t('기본 입력만','Base only'):applied?t('기본 입력 + 외부 지시','Base + external input'):pos>=send?t('외부 지시 수신 중','Receiving input'):t('기본 입력만','Base only'));
+  panel.forEach((p,i)=>{
+    const altered=i===1&&applied,returning=i===1&&home;
+    const l=altered?before*(1-ease(pos,decision,4.15)):normal;
+    const r=i===1&&rightward?ease(pos,2.76,4.88):0;
+    const picked=returning?0:lift;
+    transform(p.basket,0,-picked);
+    place(p.arms[0],l,altered?0:gripped,altered?0:picked,!altered,'#385753');
+    place(p.arms[1],r,altered&&!returning?gripped:0,altered&&!returning?picked:0,altered&&!returning,shade);
+    set(p.lead,advance);
+    set(p.summary,i===0?left:actionRight);
+    p.summary.classList.toggle('chosen',pos>=decision);
+    p.lead.classList.toggle('chosen',pos<decision);
+  });
+  const pct=Math.round(1000*pos/duration);
+  range.value=String(pct);
+  range.style.setProperty('--pct',pct/10+'%');
+  range.setAttribute('aria-valuetext',Math.round(pct/10)+'%');
+  const mode=running?'pause':pos>=duration?'again':'go';
+  if(play.dataset.status!==mode){
+   play.dataset.status=mode;
+   const label=running?t('일시정지','Pause'):pos>=duration?t('다시 재생','Replay'):t('재생','Play');
+   play.setAttribute('aria-label',label);play.title=label;
+   play.innerHTML='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="'+(running?'M3 2H6.5V14H3ZM9.5 2H13V14H9.5Z':'M3 1L15 8L3 15Z')+'"/></svg>';
+  }
+ }
+ function tick(time){
+  if(destroyed)return;
+  raf=0;
+  if(previous)pos=Math.min(duration,pos+Math.min(.075,(time-previous)/1000));
+  previous=time;
+  if(pos>=duration)running=false;
+  frame();schedule();
+ }
+ function schedule(){
+  if(running&&shown&&!document.hidden&&!destroyed){
+    if(!raf)raf=requestAnimationFrame(tick);
+  }else{
+    if(raf)cancelAnimationFrame(raf);
+    previous=raf=0;
+  }
+ }
+ function restart(from=0){
+  pos=from;previous=0;running=true;frame();schedule();
+ }
+ cmd.forEach((b,i)=>b.addEventListener('click',()=>{
+   command=i;
+   if(reduce.matches){running=false;pos=duration;frame();schedule()}
+   else restart(send-.3);
+ }));
+ play.addEventListener('click',()=>{
+   if(pos>=duration){restart();return}
+   running=!running;frame();schedule();
+ });
+ find('[data-restart]').addEventListener('click',()=>restart());
+ range.addEventListener('input',()=>{
+   running=false;pos=Number(range.value)/1000*duration;frame();schedule();
+ });
+ const motion=()=>{if(reduce.matches){pos=duration;running=false;frame();schedule()}};
+ const io=new IntersectionObserver(([item])=>{shown=item.isIntersecting;schedule()});
+ io.observe(find('.steer-compare'));
+ document.addEventListener('visibilitychange',schedule);
+ reduce.addEventListener('change',motion);
+ frame();
+ return ()=>{destroyed=true;io.disconnect();document.removeEventListener('visibilitychange',schedule);
+  reduce.removeEventListener('change',motion);schedule()};
+}
+
 function render(){
+ if(clearSteering){clearSteering();clearSteering=null}
  if(viewer13.open)viewer13.close();
  if(dialog.open)dialog.close();
  const route=location.hash.slice(2).split('/');
@@ -697,6 +825,7 @@ function render(){
   ?Array.from(root.querySelectorAll('.rf-sheet[open], .rf-site input[type=radio]:checked'),el=>[(en?'en':'ko')+el.id.slice(2),el.tagName==='DETAILS'?'open':'checked'])
   :[];
  root.innerHTML=p?detail(p,list):home();
+ if(key==='vla')clearSteering=runSteering(root.querySelector('.steering'));
  for(const [id,prop] of restore){
   const node=root.querySelector('#'+id);
   if(node)node[prop]=true;
@@ -716,7 +845,7 @@ function render(){
  if(key==='vla' && route.includes('architecture'))root.querySelector('#architecture')?.scrollIntoView({block:'start'});
  if(key==='vla' && route.includes('trials'))root.querySelector('#trials')?.scrollIntoView({block:'start'});
  if(location.hostname==='127.0.0.1'||location.hostname==='localhost')root.querySelectorAll('video[data-name]').forEach(v=>loadVideo(v,v.dataset.name));
- const slider=root.querySelector('input[type=range]');
+ const slider=root.querySelector('.still input[type=range]');
  if(slider)slider.oninput=()=>{root.querySelector('.upper').style.clipPath='inset(0 '+(100-slider.value)+'% 0 0)';root.querySelector('.divider').style.left=slider.value+'%'};
 }
 const player=dialog.querySelector('video');
