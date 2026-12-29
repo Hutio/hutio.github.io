@@ -1568,3 +1568,14 @@ article.fw-page.sub-app{display:block}
  .guide-sources{gap:6px}
 }
 
+
+.rf-site .rf-apps .app-scope{margin:.75rem 0 1.25rem;line-height:1.72;color:var(--body);font-size:1rem;max-width:54em;text-wrap:pretty}
+.rf-site .rf-stop b{text-wrap:balance}
+#architecture .data>div{grid-template-columns:130px minmax(0,1fr)}
+html[lang=ko] .lead,html[lang=ko] .design-choice,html[lang=ko] .story p,html[lang=ko] .trials p,html[lang=ko] .rf-head p{text-wrap:pretty;word-break:keep-all;overflow-wrap:anywhere}
+@media(max-width:640px){
+ #architecture .data>div{grid-template-columns:1fr;gap:3px}
+ .rf-site .rf-apps .app-scope{font-size:.94rem}
+ .guide-sources{flex-wrap:wrap;row-gap:3px}
+ .downlink span{max-width:calc(50% - 13px);text-wrap:balance}
+}
