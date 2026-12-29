@@ -442,13 +442,13 @@ function steerBench(view){
  const prefix='pick-'+view+'-';
  const paint=name=>'url(#'+prefix+name+')';
  const panel=view!=='camera', guided=view==='guided';
- const accent=guided?'#007c5a':panel?'#465f6b':'#70817f';
+ const accent=guided?'#171717':panel?'#717171':'#7d7d7d';
  const circle=(x,y,r,fill,edge='none',w=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${edge}" stroke-width="${w}"/>`;
  const rect=(x,y,w,h,r,fill,edge='none')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${edge}"/>`;
  const defs=`<defs>
-  <pattern id="${prefix}dots" width="16" height="16" patternUnits="userSpaceOnUse">${circle(4,4,.8,'#c9d6d3')}</pattern>
+  <pattern id="${prefix}dots" width="16" height="16" patternUnits="userSpaceOnUse">${circle(4,4,.8,'#d6d6d6')}</pattern>
   <linearGradient id="${prefix}body" x1="0" x2="0" y1="0" y2="1">
-   <stop stop-color="#fff"/><stop offset=".34" stop-color="#f2f6f6"/><stop offset=".76" stop-color="#d1dddf"/><stop offset="1" stop-color="#9bafb4"/>
+   <stop stop-color="#fff"/><stop offset=".34" stop-color="#f5f5f5"/><stop offset=".76" stop-color="#dbdbdb"/><stop offset="1" stop-color="#ababab"/>
   </linearGradient>
   <linearGradient id="${prefix}cup">
    <stop stop-color="#276394"/><stop offset=".22" stop-color="#6eb2e0"/><stop offset=".57" stop-color="#438fc9"/><stop offset=".94" stop-color="#235e99"/><stop offset="1" stop-color="#1e5584"/>
@@ -456,7 +456,7 @@ function steerBench(view){
   <radialGradient id="${prefix}red" cx=".32" cy=".27" r=".78">
    <stop stop-color="#ff8561"/><stop offset=".44" stop-color="#f54636"/><stop offset=".83" stop-color="#db2930"/><stop offset="1" stop-color="#af1b28"/>
   </radialGradient>
-  <radialGradient id="${prefix}shade"><stop stop-color="#183731" stop-opacity=".38"/><stop offset="1" stop-color="#152e2a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="${prefix}shade"><stop stop-color="#303030" stop-opacity=".38"/><stop offset="1" stop-color="#282828" stop-opacity="0"/></radialGradient>
   <g id="${prefix}berry">
    <path d="M0 -12 C-9 -16 -17 -9 -15.2 -.5 C-13 8 -5.5 17 0 17 S13 8 15.2 -.5 C17 -9 9 -16 0 -12Z" fill="${paint('red')}" stroke="#b22625" stroke-width="1.1"/>
    <path d="M-11 -2Q-11 -7 -7 -8" fill="none" stroke="#ffb298" stroke-width="2" stroke-linecap="round"/>
@@ -476,29 +476,29 @@ function steerBench(view){
    <path d="M-11 -12Q-6 -16 4 -15" stroke="#c49464" stroke-width="1.6" fill="none" stroke-linecap="round"/>
   </g>
  </defs>`;
- const plate=rect(0,0,360,246,5,'#f0f4f3')+rect(0,0,360,246,5,paint('dots'))+
-   '<path d="M12 24V12H24M336 12H348V24M12 222V234H24M336 234H348V222" stroke="#adbeb9" stroke-width="1.5" fill="none"/>';
- const pin=r=>circle(0,0,r,'#34464d','#1e3238',1.2)+circle(0,0,r*.78,'#8a9da1')+
-   circle(0,0,r*.63,paint('body'),'#566b71')+circle(0,0,r*.26,'#53666c');
+ const plate=rect(0,0,360,246,5,'#f5f5f5')+rect(0,0,360,246,5,paint('dots'))+
+   '<path d="M12 24V12H24M336 12H348V24M12 222V234H24M336 234H348V222" stroke="#bababa" stroke-width="1.5" fill="none"/>';
+ const pin=r=>circle(0,0,r,'#434343','#2e2e2e',1.2)+circle(0,0,r*.78,'#999999')+
+   circle(0,0,r*.63,paint('body'),'#676767')+circle(0,0,r*.26,'#626262');
  const link=(w)=>`<g data-link>
-  ${rect(0,-w/2+4,100,w,w/2,'#1b323223')}${rect(0,-w/2,100,w,w/2,paint('body'),'#52666c')}
-  ${rect(16,-w/2+2,68,1.8,.8,'#ffffff')}${rect(23,-1,54,2,1,'#9baeb1')}
-  ${[15,80].map(x=>rect(x,1-w/2,5,w-2,1,'#647982')).join('')}</g>`;
+  ${rect(0,-w/2+4,100,w,w/2,'#2d2d2d23')}${rect(0,-w/2,100,w,w/2,paint('body'),'#626262')}
+  ${rect(16,-w/2+2,68,1.8,.8,'#ffffff')}${rect(23,-1,54,2,1,'#aaaaaa')}
+  ${[15,80].map(x=>rect(x,1-w/2,5,w-2,1,'#757575')).join('')}</g>`;
  function arm(side){
   return `<g data-side="${side}">
-    <g data-foot>${rect(-23,-16,46,33,6,'#ccdadb','#879b9f')}
-     ${[-18,18].map(x=>[-11,12].map(y=>circle(x,y,1.9,'#586b71')).join('')).join('')}</g>
+    <g data-foot>${rect(-23,-16,46,33,6,'#d7d7d7','#979797')}
+     ${[-18,18].map(x=>[-11,12].map(y=>circle(x,y,1.9,'#676767')).join('')).join('')}</g>
     <g data-upper>${link(22)}</g>
     <g data-lower>${link(18)}${pin(13)}</g>
     <g data-motor>${pin(16)}<circle data-led r="5.2" fill="currentColor"/></g>
     <g data-tool>
-     ${pin(10)}${rect(-13,-19,26,16,3,'#4a616b','#243942')}
-     ${rect(-30,-23,60,10,3,'#293d44','#172832')}${rect(-26,-20,52,3,1,'#65787e')}
+     ${pin(10)}${rect(-13,-19,26,16,3,'#5d5d5d','#353535')}
+     ${rect(-30,-23,60,10,3,'#393939','#252525')}${rect(-26,-20,52,3,1,'#747474')}
      <rect x="-8" y="-19" width="16" height="3" rx="1.5" fill="currentColor"/>
      ${[-1,1].map(sign=>`<g data-jaw="${sign}">
-       ${rect(-3.4,-48,6.8,32,1.9,'#354952','#1a2e35')}
-       ${rect(-2,-46,4,15,1,'#657a83')}
-       ${rect(sign<0?2:-5,-48,3,15,.9,'#17272e')}</g>`).join('')}
+       ${rect(-3.4,-48,6.8,32,1.9,'#454545','#2a2a2a')}
+       ${rect(-2,-46,4,15,1,'#767676')}
+       ${rect(sign<0?2:-5,-48,3,15,.9,'#242424')}</g>`).join('')}
     </g>
    </g>`;
  }
@@ -509,7 +509,7 @@ function steerBench(view){
    <g data-object><use href="#${prefix}${mug?'mug':'berry'}" transform="rotate(${angle||0})"/></g>
   </g>`;
  }).join('');
- const mark=guided?`<g data-marker fill="none" stroke="#007c5a" stroke-width="2.8" stroke-linecap="round">
+ const mark=guided?`<g data-marker fill="none" stroke="#171717" stroke-width="2.8" stroke-linecap="round">
    <path d="M-29 -15V-20Q-29 -26 -23 -26H-17M17 -26H23Q29 -26 29 -20V-15M29 9V14Q29 18 25 18H21M-21 18H-25Q-29 18 -29 14V9"/>
   </g>`:'';
  const handles=guided?steerBerries.map(([x,y],i)=>
@@ -556,10 +556,10 @@ function steeringFigure(){
    </div>
   </div>
   <svg class="steer-bus" viewBox="0 0 720 32" preserveAspectRatio="none" aria-hidden="true">
-   <path d="M173 0V28M173 12H465V28" stroke="#83938f" stroke-width="1.45" fill="none"/>
-   <path d="M169 24L173 32L177 24ZM461 24L465 32L469 24Z" fill="#718581"/>
-   <circle cx="173" cy="12" r="3.1" fill="#718581"/>
-   <path d="M597 0V28" stroke="#00795c" stroke-width="2"/><path d="M592 23L597 32L602 23Z" fill="#00795c"/>
+   <path d="M173 0V28M173 12H465V28" stroke="#8f8f8f" stroke-width="1.45" fill="none"/>
+   <path d="M169 24L173 32L177 24ZM461 24L465 32L469 24Z" fill="#808080"/>
+   <circle cx="173" cy="12" r="3.1" fill="#808080"/>
+   <path d="M597 0V28" stroke="#161616" stroke-width="2"/><path d="M592 23L597 32L602 23Z" fill="#161616"/>
   </svg>
   <div class="steer-compare">
    ${column(false,t('기본 입력만','Base only'))}
@@ -572,6 +572,56 @@ function steeringFigure(){
   </div>
   <figcaption aria-live="polite"><b>${t('동작 예시','Illustration')}</b><span data-example></span></figcaption>
  </figure>`;
+}
+
+// Schematic cut points lie on the petioles, not the main stem.
+function pruningDiagram(){
+ const leaf=(x,y,angle,s)=>`<g transform="translate(${x} ${y}) rotate(${angle}) scale(${s})">
+   <path d="M0 0 Q5 -6 10 -6 L9 -9 L17 -7 L16 -10 L24 -7 L23 -9 L31 -6 L30 -8 Q36 -7 44 0 Q37 7 29 8 L30 6 L22 9 L23 6 L14 9 L15 6 L8 8 L9 5 Q3 4 0 0Z" fill="currentColor"/>
+   <path d="M1 0 Q23 -1 39 0 M10 0l6 -5 M19 0l6 -5 M28 0l5 -4 M9 0l5 4 M18 0l5 5 M27 0l4 4" stroke="white" stroke-width=".9" stroke-linecap="round" opacity=".76" fill="none"/>
+  </g>`;
+ const branch=(x,y,direction,angle,size,kept=false)=>`<g transform="translate(${x} ${y}) scale(${direction*size} ${size}) rotate(${angle})" color="${kept?'#aaa':'#535353'}">
+    <path d="M0 0 Q46 -9 92 0 M46 -4l10 -6 M58 -4l9 7 M76 -3l6 -6 M81 -2l6 6" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/>
+    ${leaf(53,-8,-39,.87)}${leaf(64,1,36,.86)}${leaf(80,-7,-31,.66)}${leaf(85,2,33,.65)}${leaf(91,0,7,.99)}
+   </g>`;
+ const cross=(x,y)=>`<g transform="translate(${x} ${y})">
+    <circle r="7.8" fill="white" stroke="white" stroke-width="3"/>
+    <circle r="6.8" fill="none" stroke="#171717" stroke-width="1.5"/>
+    <path d="M-10 0H-4M4 0H10M0 -10V-4M0 4V10" stroke="#171717" stroke-width="1.6"/>
+    <circle r="2" fill="#171717"/>
+   </g>`;
+ const mark=(x,y,d,n)=>`<g>${cross(x,y)}
+    <text x="${x+d*12}" y="${y+20}" font-size="15" font-weight="680" text-anchor="middle" fill="#171717">${n}</text></g>`;
+ return `<svg class="pruning-map" viewBox="0 0 360 205" role="img" aria-label="${t('토마토의 아래쪽 잎 세 장을 아래에서부터 1, 2, 3으로 표시하고 각 잎자루에 절단점을 표시한 설계 예시','Design example showing a cut point on each of the lowest three tomato leaf stalks, numbered from the bottom.')}">
+   <rect width="360" height="205" rx="7" fill="#f6f6f6"/>
+   <path d="M177 205 C178 184 188 158 179 131 S175 90 181 68 Q186 48 176 0" stroke="#666" stroke-width="7.2" fill="none"/>
+   <path d="M176 205 C177 184 187 158 178 131 S174 90 180 68 Q185 48 175 0" stroke="#bbb" stroke-width="1.5" fill="none"/>
+   ${branch(182,168,-1,-4,1.13)}
+   ${branch(178,126,1,-7,1.13)}
+   ${branch(177,85,-1,-9,1.02)}
+   ${branch(182,47,1,-12,.87,true)}
+   ${branch(181,31,-1,-3,.66,true)}
+   ${mark(153,162,-1,1)}${mark(207,119,1,2)}${mark(150,77,-1,3)}
+   <g transform="translate(${en?236:267} 181)">${cross(0,0)}
+     <text x="17" y="5" font-size="14.5" font-weight="560" fill="#333">${t('절단점','Cut point')}</text>
+   </g>
+ </svg>`;
+}
+function cropExamples(){
+ return `<section class="story crop-examples">
+   <h2>${t("딸기 수확에서 발견한 문제와 토마토 적엽 설계","From a strawberry harvesting error to a design for tomato leaf removal")}</h2>
+   <div class="crop-example">
+    <p>${t("딸기 수확 실험에서 왼팔은 지정한 딸기를 제대로 받쳤지만, 오른팔의 가위는 옆 줄기를 잘랐다. 왼팔이 딸기를 받친 상태에서 오른팔의 절단점만 바꿀 수 있어야 했다.","In a harvesting trial, the left arm supported the intended strawberry, but the shears on the right arm cut a neighboring stem. I needed to redirect the shears while the left arm kept supporting the fruit.")}</p>
+    <button type="button" class="thumb stem-trial" data-play="stem" aria-label="${t('딸기 수확 중 옆 줄기를 자른 실험 영상 재생','Play the harvesting trial where the shears cut a neighboring stem')}">
+     <img loading="lazy" src="${src('stem.jpg')}" alt="">
+     <span>${icon('play',14)}${t('수확 실험 영상','Harvest trial')}</span>
+    </button>
+   </div>
+   <div class="crop-example">
+    <p>${t("토마토 적엽 로봇은 잎마다 절단점을 지정할 수 있게 설계했다. “아래에서 세 번째 잎까지만 잘라 주세요”라고 지시하면 상위 VLM이 잎 세 장을 골라 각 잎자루의 절단점을 오른팔에 전달한다.","For tomato leaf removal, I designed the system to accept a separate cut point for each leaf. Given “Remove the bottom three leaves,” the supervisory VLM would select those leaves and send a cut point on each leaf stalk to the right arm.")}</p>
+    ${pruningDiagram()}
+   </div>
+ </section>`;
 }
 
 function story(id){switch(id){
@@ -594,16 +644,17 @@ t('온실에서 연속 촬영한 영상 한 편을 분석한 결과, 대상 과�
 link('berry',t('온실 추론 원본 영상','Full greenhouse recording')))+
 more('vla',t('절단 대상을 다시 지정할 수 있도록 바꾼 VLA 구조','How the next VLA allowed target corrections'));
 case 'vla':
-return steeringFigure()+
+return lead(t("작업자나 상위 시각언어모델(VLM)이 집을 대상이나 사용할 팔을 직접 지정할 수 있도록 VLA 입력을 설계했다.","I designed the VLA inputs so an operator or a supervisory vision-language model (VLM) can specify which object to pick up or which arm to use."))+
+steeringFigure()+
 '<nav class="study-links" aria-label="'+t('실험 상세','Study sections')+'">'+more('vla/architecture',t('VLA 내부 구조','VLA architecture'))+more('vla/trials',t('실물 실험','Hardware trials'))+more('vla/rl',t('강화학습','Reinforcement learning'))+'</nav>'+
-block(t("딸기 수확에서 발견한 문제와 토마토 적엽 설계","From a missed stem to a new control input"),
-t("딸기 수확 실험에서 왼팔은 과실을 제대로 받쳤지만 오른팔은 옆 줄기를 잘랐다. 왼팔의 파지를 유지한 채 오른팔 가위의 절단점만 바꿀 수 있어야 했다.","In a harvesting trial, the left arm supported the correct strawberry while the right arm cut a neighboring stem. I needed to change the cutting point without disturbing the left arm’s grasp."),
-t("토마토의 아래쪽 잎을 제거하는 적엽 로봇에는 이 기능을 설계 단계부터 반영했다. “아래에서 세 번째 잎까지만 잘라 주세요”라는 지시를 받으면 VLM이 자를 잎을 고르고, 각 잎의 절단점을 오른팔의 목표로 전달하는 구조다.","I built that distinction into the design for removing lower leaves from tomato plants. Given “Remove only the bottom three leaves,” the VLM would select the leaves and send each cutting point to the right arm as a target."))+
+cropExamples()+
 '<div id="architecture">'+block(t("외부 지시를 VLA의 동작 예측에 반영하는 방법","How an external command shapes the next action"),
-t("VLA는 작업 단계와 팔별 역할을 스스로 예측한다. 외부에서 한 항목을 지정하면 해당 값만 우선 적용하고, 나머지는 모델의 예측을 따른다.","The VLA predicts the next subtask and each arm’s role. An external command overrides only the specified fields. The model predicts the rest."),
-data([[t("장면 해석","Scene interpretation"),t("목표 위치를 지정하면 VLA 내부의 VLM 백본은 카메라 영상과 함께 2D 좌표를 텍스트로 받아 대상을 식별한다.","When a target is specified, the VLA’s vision-language backbone identifies it from the image and a 2D point encoded as text.")],[t("동작 생성","Motion generation"),t("Action Expert는 작업 단계와 팔별 역할을 바탕으로 로봇 상태와 추적한 목표의 수치 벡터에서 동작을 예측한다. 단일 팔 로봇 UR5e에서는 그리퍼와 목표를 같은 카메라 좌표계로 변환해 둘 사이의 거리를 계산했다.","The Action Expert conditions on the subtask and arm roles, then predicts motion from the robot state and tracked target features. On the single-arm UR5e, I computed the distance between gripper and target in a shared camera frame.")]]),
-
-t("같은 자세도 물체에 다가가는 중인지 물러나는 중인지에 따라 다음 동작이 달라진다. 현재 영상에 앞선 5초 동안의 영상과 관절 이력을 더해 이동 방향을 알 수 있게 했다.","The same pose can occur on approach and retreat. I included images and joint states from the preceding five seconds to distinguish the two."),
+t("작업 단계나 팔별 역할을 외부에서 지정하면 VLA는 그 값을 우선 적용하고 나머지를 예측한다.","The VLA uses the specified subtask or arm roles and predicts the rest."),
+data([
+ [t("장면 해석","Scene interpretation"),t("VLM 백본은 카메라 영상과 텍스트로 받은 2D 좌표를 바탕으로 대상을 식별한다.","The VLM backbone identifies the target from the camera image and a 2D point encoded as text.")],
+ [t("동작 생성","Motion generation"),t("Action Expert는 작업 단계, 팔별 역할, 로봇 상태와 추적한 목표 위치를 바탕으로 동작을 예측한다. UR5e에서는 손목 카메라 좌표계에서 그리퍼와 목표 사이의 거리를 계산했다.","The Action Expert uses the subtask, arm roles, robot state and tracked target position to predict motion. On UR5e, I measured the gripper-to-target distance in the wrist camera frame.")]
+]),
+t("접근과 후퇴를 구분하기 위해 현재 영상에 직전 5초간의 영상과 관절 이력을 더했다.","To distinguish approach from retreat, I included the previous five seconds of images and joint states alongside the current frame."),
 policyFigure())+'</div>'+
 '<section class="trials" id="trials"><h2>'+t("사용할 팔과 접근할 대상을 따로 검증한 실물 실험","Testing arm choice and target changes on hardware")+'</h2><p>'+t("토마토 적엽 로봇은 한 팔로 잎을 잡고 다른 팔로 잎자루를 자른다. 절단에 실패하면 팔에 역할을 잘못 배정했는지, 가위가 다른 줄기를 겨냥했는지 구분하기 어렵다. 실험실에서는 두 가지 지시를 따로 검증했다.","For tomato leaf removal, one arm holds a leaf while the other cuts its stalk. A missed cut can stem from a wrong arm assignment or a wrong target. I tested each command separately in the lab.")+'</p>'+
 data([
@@ -649,8 +700,11 @@ t("초기 모델은 지정한 과일보다 그리퍼에 가까운 과일로 향�
 film('switch','switch.png'),
 data([[t("전체 지시","All commands"),t("지정한 과일에 도달한 비율은 <b>77%</b>, 실제로 집은 비율은 <b>62%</b>였다.","The arm reached the requested fruit in <b>77%</b> of commands and grasped it in <b>62%</b>.")],[t("접근 중 변경","Mid-reach changes"),t("접근 도중 목표를 바꾼 경우에 한해 새로 지정한 과일을 집은 비율은 <b>60%</b>였다.","For commands that redirected the arm mid-reach, it grasped the newly selected fruit in <b>60%</b> of cases.")]]),
 link('arm',t("실물 추론 원본 영상","Full hardware trials")))+
-block(t('정밀도와 추론 지연을 고려한 해상도 전환','Balancing detail and inference latency'),
-t('고해상도 입력은 작은 목표를 구분하는 데 유리하지만 동작 생성이 느려진다. UR5e에서 집기 단계만 512 × 512로 처리하고 놓기와 복귀는 256 × 256으로 전환했다. 실물에서는 전환 동작을 확인했고 해상도별 파지율은 비교하지 않았다.','Higher resolution helps separate small targets at a cost in latency. On UR5e I used 512 × 512 for picking and 256 × 256 for placing and returning. I verified the switch on hardware. I did not compare grasp rates across resolutions.'),fig('gripper.jpg',t("UR5e 손목 카메라에서 추적 중인 딸기와 그리퍼","Strawberry tracked in the UR5e wrist camera alongside the gripper.")))+
+block(t('작업 단계에 따른 단일 VLA의 입력 해상도 전환','Switching input resolution by subtask in a single VLA'),
+t('UR5e에서는 하나의 VLA를 두 해상도로 혼합 학습했다. 매 학습 단계에서 같은 프레임을 256 × 256과 512 × 512로 각각 처리하고, 두 손실의 평균으로 가중치를 갱신했다.','I trained a single VLA for UR5e at two resolutions. At each training step, I processed the same current frame at 256 × 256 and 512 × 512 and averaged the two losses for one model update.'),
+t('작은 과일을 구분하면서도 추론 지연을 줄이기 위해 <code class="vla-task">pick {fruit_name}</code> 형식의 작업 단계(Subtask)를 고해상도 전환 조건으로 등록했다. 예를 들어 VLA가 <code class="vla-task">pick strawberry</code>를 생성하면 다음 추론부터 현재 프레임만 512 × 512로 처리했다. 놓기와 복귀 단계에서는 256 × 256으로 돌아갔다. 과거 프레임은 항상 256 × 256으로 유지했다.','To preserve detail during grasping and limit latency elsewhere, I registered <code class="vla-task">pick {fruit_name}</code> subtasks as triggers for higher resolution. When the VLA generated <code class="vla-task">pick strawberry</code>, for example, the next inference request switched only the current frame to 512 × 512. Placement and return used 256 × 256. Past frames stayed at 256 × 256 throughout.'),
+t('실제 로봇에서 해상도 전환을 확인했다. 해상도별 파지 성공률은 비교하지 않았다.','I verified the resolution changes on the robot. I did not compare grasp success rates across resolutions.'),
+fig('gripper.jpg',t("UR5e 손목 카메라에서 추적 중인 딸기와 그리퍼","Strawberry tracked in the UR5e wrist camera alongside the gripper.")))+
 
 
 
@@ -787,19 +841,19 @@ function runSteering(fig,initialScene){
   stage.pick=stage.items[focus];
   stage.arm=stage.arms[right?1:0];
   stage.tx=tx;stage.ty=ty;
-  const color=stage.guided?'#00795c':'#405d6a';
+  const color=stage.guided?'#161616':'#535353';
   stage.arms.forEach((arm,i)=>{
     const active=arm===stage.arm&&!still;
     arm.bx=cup?(i?250:110):154;arm.by=cup?221:213;arm.side=i?1:-1;
     arm.sx=cup?(i?244:116):180;arm.sy=cup?154:142;
     show(arm.node,cup||i===0);
-    arm.node.setAttribute('color',active?color:'#91a6aa');
+    arm.node.setAttribute('color',active?color:'#ababab');
     translate(arm.foot,arm.bx,arm.by);translate(arm.motor,arm.bx,arm.by);
     place(arm,arm.sx,arm.sy,0,0);
   });
   if(stage.names){
    show(stage.names,cup);
-   all('text',stage.names).forEach((el,i)=>el.setAttribute('fill',i===Number(right)?color:'#607471'));
+   all('text',stage.names).forEach((el,i)=>el.setAttribute('fill',i===Number(right)?color:'#666666'));
   }
   if(stage.marker)show(stage.marker,!cup);
   show(stage.route,!still);
