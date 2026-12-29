@@ -1642,3 +1642,26 @@ html[lang=ko] .lead,html[lang=ko] .story p,html[lang=ko] .trials p,html[lang=ko]
  #architecture .data>div{grid-template-columns:1fr;gap:3px}
  .rf-site .rf-apps .app-scope{font-size:.94rem}
 }
+
+.trials .trial-layout{display:grid;grid-template-columns:minmax(0,1fr) 37%;gap:26px;align-items:center;margin-top:16px}
+.trials .trial-copy>p:first-child{margin-top:0}
+.trials .trial-copy .data>div{grid-template-columns:56px minmax(0,1fr);gap:12px;padding:12px 0}
+.trials .trial-copy .trial-scope{margin-bottom:0}
+.trials .trial-bench{position:relative;container-type:inline-size;margin:0;width:100%;max-width:310px;justify-self:center}
+.trials .trial-bench img{width:100%;height:auto;aspect-ratio:3/4}
+.trial-bench span{position:absolute;transform:translateY(-50%);background:#181818ed;color:white;font:600 13px/1.45 -apple-system,BlinkMacSystemFont,Arial,sans-serif;padding:3px 9px;border-radius:4px}
+.trial-bench .trial-far{top:14%;left:65%}
+.trial-bench .trial-near{top:80%;left:53%}
+.trial-bench span::before,.trial-bench span::after{content:"";position:absolute;top:50%;background:white;box-shadow:0 0 2px #0009;transform:translateY(-50%)}
+.trial-bench span::before{width:22cqw;height:1.5px;right:100%}
+.trial-bench span::after{right:calc(100% + 22cqw - 3.5px);width:7px;height:7px;border-radius:50%}
+@media(min-width:601px) and (max-width:730px){
+ .trials .trial-layout{gap:16px}
+ .trials .trial-copy .data>div{grid-template-columns:47px minmax(0,1fr);gap:6px}
+ .trial-bench span{font-size:12px;padding-inline:7px}
+}
+@media(max-width:600px){
+ .trials .trial-layout{grid-template-columns:minmax(0,1fr);gap:0}
+ .trials .trial-copy{display:contents}
+ .trials .trial-bench{grid-row:2;max-width:282px}
+}
