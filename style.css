@@ -1424,3 +1424,26 @@ article.fw-page.sub-app{display:block}
 .rf-site .rf-body .as-times+.note+.extra{margin-top:1rem}
 
 .thumb.flywheel>svg{display:block;width:100%;height:100%}
+
+/* Core studies and their immediate evidence. */
+.profile .bio a {color:var(--ink);font-weight:560;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#9fa5aa;text-decoration-thickness:1px}
+.profile .bio a:hover {text-decoration-color:currentColor}
+.study-links {display:flex;gap:8px 26px;flex-wrap:wrap;align-items:baseline;margin:14px 0 24px}
+.study-links .open,.trials .open {margin:0;line-height:1.45;font-size:15px}
+.study-links .open svg {transform:rotate(90deg)}
+.trials {margin:26px 0 36px}
+.trials h2 {font-size:20px;font-weight:660;line-height:1.45;letter-spacing:-.025em}
+.trials .data {margin:14px 0 16px}
+.trials .data>div {grid-template-columns:90px 1fr}
+.trials b {color:var(--ink);font-variant-numeric:tabular-nums}
+.scores>div {grid-template-columns:114px 1fr 48px}
+.policy .contract code {white-space:normal;overflow-wrap:anywhere}
+@media(max-width:680px){
+ .study-links {gap:6px 18px;margin:12px 0 16px}
+ .study-links .open,.trials .open {font-size:14px}
+ .trials h2 {font-size:18px}
+ .trials .data>div {grid-template-columns:58px 1fr;gap:8px}
+ .scores>div {grid-template-columns:105px 1fr 44px}
+ .detail .end a {min-width:0}
+ .profile .bio {line-height:1.65}
+}
