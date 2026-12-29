@@ -88,7 +88,7 @@ function experience(){
 }
 function home(){
 const list=projects();
-return lang()+'<header class="profile"><div><h1 class="name">'+t('이종호 <span lang="en">Jongho Lee</span>','Jongho Lee <span lang="ko">이종호</span>')+'</h1><div class="role">Robot Learning Engineer'+t('','<span>Based in South Korea, open to relocation</span>')+'</div><p class="bio">'+t("대동에이아이랩 창립 때 합류해 딸기 수확과 토마토 적엽 로봇 개발을 이끌었습니다. 수확 도구와 VR 원격조작 앱을 만들고, 시연과 실물 로봇의 실행 기록을 다시 학습에 쓰는 데이터 플라이휠을 구축했습니다. 영상과 작업 지시로 로봇 동작을 예측하는 모델(VLA)을 설계하고 실물에서 검증했습니다.","I joined Daedong AI Lab at its founding and led development of robots for strawberry harvesting and tomato leaf removal. I built the harvesting tools, a VR teleoperation app and a pipeline for retraining on demonstrations and robot trials. I designed and tested vision-language-action (VLA) models that turn camera images and instructions into robot motion.")+'</p>'+contact()+'</div><img class="portrait" src="'+src('portrait.webp')+'" alt="Jongho Lee"></header>'+experience()+'<section class="group"><header><h2>'+t('프로젝트','Projects')+'</h2></header>'+list.map(item).join('')+'</section>'+foot()}
+return lang()+'<header class="profile"><div><h1 class="name">'+t('이종호 <span lang="en">Jongho Lee</span>','Jongho Lee <span lang="ko">이종호</span>')+'</h1><div class="role">Robot Learning Researcher'+t('','<span>Based in South Korea, open to relocation</span>')+'</div><p class="bio">'+t("대동에이아이랩 창립 때 합류해 딸기 수확과 토마토 적엽 로봇 개발을 이끌었습니다. 수확 도구와 VR 원격조작 앱을 만들고, 시연과 실물 로봇의 실행 기록을 다시 학습에 쓰는 데이터 플라이휠을 구축했습니다. 영상과 작업 지시로 로봇 동작을 예측하는 모델(VLA)을 설계하고 실물에서 검증했습니다.","I joined Daedong AI Lab at its founding and led development of robots for strawberry harvesting and tomato leaf removal. I built the harvesting tools, a VR teleoperation app and a pipeline for retraining on demonstrations and robot trials. I designed and tested vision-language-action (VLA) models that turn camera images and instructions into robot motion.")+'</p>'+contact()+'</div><img class="portrait" src="'+src('portrait.webp')+'" alt="Jongho Lee"></header>'+experience()+'<section class="group"><header><h2>'+t('프로젝트','Projects')+'</h2></header>'+list.map(item).join('')+'</section>'+foot()}
 function link(id,name){return '<a class="open" target="_blank" rel="noopener noreferrer" href="'+links[id]+'">'+name+icon('out',15)+'</a>'}
 function fig(file,cap){return '<figure><img src="'+src(file)+'" '+(file==='04_19.png'?'style="aspect-ratio:1469/278" ':'')+'alt="'+cap+'"><figcaption>'+cap+'</figcaption></figure>'}
 function film(id,poster){const [title,cap]=clips()[id];return '<figure><video data-name="'+id+'" playsinline muted controls preload="none" aria-label="'+title+'" poster="'+src(poster)+'" src="'+src(id+'.mp4')+'"></video><figcaption>'+cap+'</figcaption></figure>'}
@@ -431,33 +431,89 @@ function pair14(items){return '<div class="split stills14">'+items.map(p=>plate1
 function gallery14(items,label){
  return '<figure class="plate13 stack14">'+mediaButton(...items[0])+'<figcaption>'+items[0][1]+'</figcaption><button class="show13" type="button" data-plate="'+items[1][0]+'">'+label+icon('out',14)+'</button></figure>'
 }
+// Side-by-side schematics share one observation loop. Only the target input changes.
 function steeringFigure(){
- const fields=[
-  [t('작업 단계','Subtask'),t("로봇이 수행할 작업","Current operation")],
-  [t('팔별 역할','Arm roles'),t("왼팔과 오른팔의 동작","Left and right actions")],
-  [t("목표 위치","Target position"),t("영상 속 목표점과 영역","Image point and box")]
- ];
- const arrow='<i class="flow-down" aria-hidden="true"></i>';
- return '<figure class="steering" aria-label="'+t('상위 VLM과 작업자가 공유하는 VLA 제어 입력','VLA inputs shared by a supervisory VLM and a human operator')+'">'+
- '<div class="guide-sources"><span><b>VLM</b> '+t('작업 계획','Task planning')+'</span><small>'+t('또는','or')+'</small><span>'+t("작업자 직접 지정","Operator input")+'</span></div>'+
- '<div class="downlink">'+arrow+'<span>'+t('필요한 항목만 갱신','Update selected fields')+'</span></div>'+
- '<dl>'+fields.map(([name,desc])=>'<div><dt>'+name+'</dt><dd>'+desc+'</dd></div>').join('')+'</dl>'+
- '<div class="downlink">'+arrow+'<span>'+t('다음 추론에 반영','Apply on next inference')+'</span></div>'+
- '<div class="inner-loop"><div>'+t('영상과 관절 상태','Images and joint states')+'</div><i aria-hidden="true"></i><div class="vla-core"><b>VLA</b> '+t('동작 예측','Motion prediction')+'</div><i aria-hidden="true"></i><div>'+t('로봇 동작','Robot motion')+'</div>'+
- '<span class="feedback"><span>'+t('실행 후 다시 관측','Observe the updated state')+'</span></span></div>'+
- '<figcaption>'+t("VLM이 다음 작업을 계획하는 동안에도 VLA는 최신 영상과 관절 상태로 동작을 갱신한다. 별도 지시가 없는 항목은 VLA가 예측한다.","The VLA keeps generating motion from fresh images and joint states while the VLM plans. It predicts any fields left unspecified.")+'</figcaption></figure>';
+ const panel=guided=>{
+  const ink='#1d3432', muted='#526461', wire='#728582', teal='#00745d';
+  const accent=guided?teal:ink;
+  const txt=(x,y,label,size=14,color=ink,weight=530,anchor='middle')=>
+   '<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+color+'" font-weight="'+weight+'" text-anchor="'+anchor+'">'+label+'</text>';
+  const box=(x,y,w,h,fill,stroke='none',r=6)=>
+   '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'"/>';
+  const line=(d,c=wire,w=1.35,dash='')=>
+   '<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
+  const tip=(x,y,angle=0,color=wire)=>
+   '<path d="M-4-7L0 0L4-7Z" transform="translate('+x+' '+y+') rotate('+angle+')" fill="'+color+'"/>';
+  const dot=(x,y,r,fill,edge='none',w=1)=>
+   '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+edge+'" stroke-width="'+w+'"/>';
+  // The grippers and dashed route illustrate an instruction, not a measured trajectory.
+  const hand=(x,y,closed)=>{
+   const a=closed?13:18;
+   const jaw='M-'+a+' -30v20l6 7H'+(a-6)+'l6-7v-20';
+   return '<g transform="translate('+x+' '+y+')">'+
+    box(-11,9,22,21,'#c4d1ce','#425956',3)+
+    box(-15,4,30,10,'#e8eeec','#425956',3)+
+    line(jaw,'#354c48',6)+line(jaw,'#e6eeec',3.2)+
+    box(-22,-5,44,13,'#edf2f1','#405551',3)+
+    dot(-15,1.5,2,'#526965')+dot(15,1.5,2,'#526965')+
+    box(-7,-1.5,14,6,'#829a95','none',1.6)+'</g>';
+  };
+  const target=(x,label,active)=>{
+   const color=active?accent:'#8b9694';
+   return (active?dot(x,223,20,'none',guided?'#8bccb9':'#a1b4b0',1.25):'')+
+    dot(x,223,15,active?color:'#fff',color,1.4)+txt(x,228,label,14.5,active?'#fff':'#6f7e7c',660);
+  };
+  const act=box(1,193,338,180,'#f7f9f8','#dfe6e3',7)+
+    line('M136 204V358','#d7dfdd',1,'3 5')+
+    dot(73,254,13,'#afc2be','#39524d',1.3)+
+    hand(73,275,true)+
+    txt(73,344,t('왼팔','Left arm'),13,muted,570)+
+    txt(73,361,t('파지 유지','Keep holding'),14,ink,630)+
+    target(186,'A',!guided)+target(287,'B',guided)+
+    line('M236 261Q222 244 201 238',guided?'#b3c0bd':accent,guided?1.5:2,guided?'3 4':'')+
+    tip(201,238,110,guided?'#b3c0bd':accent)+
+    (guided?line('M236 261Q251 244 272 238',teal,2.5)+tip(272,238,-110,teal):'')+
+    hand(236,296,false)+
+    txt(236,344,t('오른팔','Right arm'),13,muted,570)+
+    txt(236,361,guided?t('목표를 B로 변경','Retarget to B'):t('A로 접근','Approach A'),14,accent,660);
+  const observation=
+   box(1,116,130,54,'#fff','#bbc9c6')+
+   txt(66,138,t('카메라 영상','Camera images'),14,ink,550)+
+   txt(66,157,t('관절 상태','Joint states'),14,ink,550)+
+   line('M132 143H165')+tip(166,143,-90)+
+   box(168,116,171,54,ink)+
+   txt(253.5,139,'VLA',17,'#fff',680)+
+   txt(253.5,158,t('다음 동작 예측','Predict next motion'),13.5,'#d8e8e4',500)+
+   line('M253.5 170V190')+tip(253.5,192)+
+   line('M66 193V173')+tip(66,171,180);
+  const original=box(1,1,338,37,'#eff2f1','#dbe1df')+
+   '<g transform="translate('+(en?70:103)+' 12)">'+
+   box(0,6,12,10,'none',muted,2)+line('M2 6V4a4 4 0 0 1 8 0v2',muted,1.5)+dot(6,11,1.3,muted)+'</g>'+
+   txt(181,25,t('작업 지시 고정','Fixed task instruction'),15,ink,650)+
+   line('M253.5 38V113')+tip(253.5,115)+
+   txt(120,70,t('팔의 역할이나 목표 위치를','No separate control over'),14,muted,510)+
+   txt(120,90,t('따로 지정할 수 없음','arm roles or targets'),14,muted,510);
+  const setting=(x,label,value,hot=false)=>
+   txt(x,69,label,13,hot?teal:muted,560)+txt(x,88,value,14.5,hot?teal:ink,670);
+  const updated=box(1,1,338,37,'#fff','#89b9ab')+
+   txt(108,25,t('상위 VLM (작업 계획)','VLM task planner'),14.5,teal,660)+
+   txt(201,25,t('또는','or'),12,muted,470)+txt(266,25,t('작업자','Operator'),14.5,ink,620)+
+   line('M170 38V47',teal)+tip(170,50,0,teal)+
+   box(1,51,338,47,'#f2f5f4')+box(220,51,119,47,'#daf3e9','#79bca8',5)+line('M110 59V90','#d2ddda',1)+
+   setting(55,t('작업 단계','Subtask'),t('유지','Unchanged'))+
+   setting(165,t('팔별 역할','Arm roles'),t('유지','Unchanged'))+
+   setting(279.5,t('오른팔 목표','Right arm target'),'A → B',true)+
+   line('M279.5 98V113',teal,2)+tip(279.5,115,0,teal);
+  const heading=guided?t('실행 중 목표만 변경','Retarget during execution'):t('시연에서 배운 동작 반복','Repeat learned behavior');
+  const label=guided?t('제어 입력 추가','Added control inputs'):t('초기 VLA','Initial VLA');
+  const desc=guided?t('상위 VLM이나 작업자가 작업 단계와 팔별 역할은 유지하고 오른팔 목표만 A에서 B로 바꾼다.','The VLM or operator keeps the subtask and arm assignments and redirects the right arm from A to B.'):t('작업 지시가 고정돼 있어 실행 중 오른팔의 목표만 바꿀 수 없다.','With a fixed instruction, there is no input to redirect only the right arm.');
+  return '<div class="policy-panel'+(guided?' revised':'')+'"><div class="policy-heading"><span>'+label+'</span><h2>'+heading+'</h2></div>'+
+   '<svg role="img" aria-label="'+desc+'" viewBox="0 0 340 374" width="340" height="374">'+
+    (guided?updated:original)+act+observation+'</svg></div>';
+ };
+ return '<figure class="steering"><div class="policy-compare">'+panel(false)+panel(true)+'</div>'+
+  '<figcaption>'+t('상위 VLM이 영상과 작업 지시를 보고 계획을 세우는 동안에도 VLA는 동작을 계속 예측한다. 새 목표는 다음 예측부터 반영한다.','The VLA keeps predicting motion while the supervisory VLM plans from the scene and task instruction. A target update takes effect at the next prediction.')+'</figcaption></figure>';
 }
-
-
-
-
-
-
-
-
-
-
-
 
 function story(id){switch(id){
  case 'flywheel':return flyStory();
@@ -479,10 +535,7 @@ t('온실에서 연속 촬영한 영상 한 편을 분석한 결과, 대상 과�
 link('berry',t('온실 추론 원본 영상','Full greenhouse recording')))+
 more('vla',t('절단 대상을 다시 지정할 수 있도록 바꾼 VLA 구조','How the next VLA allowed target corrections'));
 case 'vla':
-
-return lead(t("양팔 로봇에 처음 적용한 VLA(Vision-Language-Action) 모델은 카메라 영상과 관절 상태, 작업 지시를 받아 두 팔의 다음 동작을 예측했다. 한쪽 팔이 다른 물체로 향할 때 두 팔의 역할은 유지하면서 그 팔의 목표 위치만 바꿀 방법이 없었다.","The first vision-language-action (VLA) model I used on a two-arm robot predicted both arms’ motions from camera images, joint states and a task instruction. If an arm approached the wrong object, there was no way to correct just its target while keeping both arms in their assigned roles."))+
-'<p class="design-choice">'+t("현장 영상을 해석하는 시각언어모델(VLM)이 작업 계획을 바꾸면 로봇이 새 지시를 따를 수 있도록 VLA의 입력을 새로 설계했다. VLM과 작업자는 같은 인터페이스에서 작업 단계, 팔별 역할, 목표 위치를 각각 지정할 수 있다.","I redesigned the VLA inputs so a vision-language model (VLM) could plan from the scene and steer the robot during execution. The VLM and a human operator share an interface for specifying the subtask, each arm’s role and the target position independently.")+'</p>'+
-steeringFigure()+
+return steeringFigure()+
 '<nav class="study-links" aria-label="'+t('실험 상세','Study sections')+'">'+more('vla/architecture',t('VLA 내부 구조','VLA architecture'))+more('vla/trials',t('실물 실험','Hardware trials'))+more('vla/rl',t('강화학습','Reinforcement learning'))+'</nav>'+
 block(t("딸기 수확에서 발견한 문제와 토마토 적엽 설계","From a missed stem to a new control input"),
 t("딸기 수확 실험에서 왼팔은 과실을 제대로 받쳤지만 오른팔은 옆 줄기를 잘랐다. 왼팔의 파지를 유지한 채 오른팔 가위의 절단점만 바꿀 수 있어야 했다.","In a harvesting trial, the left arm supported the correct strawberry while the right arm cut a neighboring stem. I needed to change the cutting point without disturbing the left arm’s grasp."),
